@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-11-29T13:45">
+<meta name="app-version" content="2026-11-29T13:55">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -346,7 +346,8 @@ tr.out td{opacity:.5}
 .gtop .gside:last-child{text-align:right}
 .gstat{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;color:var(--ink,#12263A);padding:3px 11px;border-radius:999px;background:var(--chip)}
 .gstat b{font-weight:800;letter-spacing:.04em}
-.gstat.live{background:#FDECEC;color:#B3161E}
+.gstat.live{background:#FDECEC;color:#B3161E;font-size:1.08rem;padding:5px 15px;gap:8px;box-shadow:0 0 0 1.5px rgba(179,22,30,.25)}
+.gstat.live .gclock{font-weight:800;font-variant-numeric:tabular-nums;color:#12263A;padding-left:8px;border-left:1.5px solid rgba(179,22,30,.3)}
 .gstat.final{background:#12263A;color:#fff}
 .side .abbr{white-space:nowrap}
 .side{flex-wrap:wrap}.side .tagrow{flex-basis:100%;text-align:center;margin-top:-2px}.side .tagrow .tag{margin-top:0;text-align:center;white-space:nowrap}
@@ -1171,11 +1172,14 @@ function renderSaturday(v){
   const nameOf=u=>{const r=S.standings.find(x=>x.user_id===u);return r?(u===uid()?"You":r.display_name):"Player"};
   const pickersOf=team=>shown.filter(p=>p.team===team).sort((a,b)=>(b.user_id===uid())-(a.user_id===uid())||nameOf(a.user_id).localeCompare(nameOf(b.user_id))).map(p=>nameOf(p.user_id));
   const order=revealed?[...gs].sort((a,b)=>{
+    // Picked games first (live, then upcoming, then finished), then the games nobody picked.
     const mine=g=>myPick&&(g.away===myPick||g.home===myPick)?1:0;
     const n=g=>pickersOf(g.away).length+pickersOf(g.home).length;
-    return mine(b)-mine(a)||n(b)-n(a)||String(a.start_time).localeCompare(String(b.start_time));
+    const st={live:0,scheduled:1,final:2,postponed:2};
+    const tier=g=>(n(g)||mine(g)?0:3)+(st[g.status]??1);
+    return tier(a)-tier(b)||mine(b)-mine(a)||n(b)-n(a)||String(a.start_time).localeCompare(String(b.start_time));
   }):gs;
-  if(revealed)v.append(el("p",{class:"meta",style:"margin:4px 0 8px",text:"Picks are in. Games are ordered: yours first, then the games people picked."}));
+  if(revealed)v.append(el("p",{class:"meta",style:"margin:4px 0 8px",text:"Picks are in. Picked games first: live, then upcoming, then finished. Yours is at the top of each group."}));
   for(const g of order){
     const card=el("div",{class:"game"+(myPick&&(g.away===myPick||g.home===myPick)?" has-pick":"")});
     const right=g.status==="postponed"?el("span",{class:"score",text:"Postponed"}):g.status==="final"?el("span",{class:"score",text:`Final ${g.away_score}–${g.home_score}${g.winner==="TIE"?" · tie":""}`}):g.status==="live"?el("span",{class:"score live"},el("span",{class:"livedot","aria-hidden":"true"}),`Live ${g.away_score??0}–${g.home_score??0}`,g.clock?el("small",{class:"clock",text:g.clock}):null):el("span",{text:S.pool.sport==="nfl"?new Date(g.start_time).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"}):fmtTime(g.start_time)});
@@ -1501,7 +1505,7 @@ function lighten(hex){const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(h
 function gameStatusTop(g){
   const nfl=S.pool.sport==="nfl";
   let mid;
-  if(g.status==="live")mid=el("span",{class:"gstat live"},el("span",{class:"livedot","aria-hidden":"true"}),el("b",{text:"LIVE"}),g.clock?el("span",{text:` · ${g.clock}`}):null);
+  if(g.status==="live")mid=el("span",{class:"gstat live"},el("span",{class:"livedot","aria-hidden":"true"}),el("b",{text:"LIVE"}),g.clock?el("span",{class:"gclock",text:g.clock}):null);
   else if(g.status==="final")mid=el("span",{class:"gstat final"},el("b",{text:g.winner==="TIE"?"FINAL · TIE":"FINAL"}));
   else if(g.status==="postponed")mid=el("span",{class:"gstat"},el("b",{text:"POSTPONED"}));
   else mid=el("span",{class:"gstat"},nfl?new Date(g.start_time).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"}):fmtTime(g.start_time));
@@ -1554,7 +1558,7 @@ function renderSpectateGames(v){
   const rank={live:0,scheduled:1,final:2,postponed:3};
   gs.sort((a,b)=>(rank[a.status]??4)-(rank[b.status]??4)||String(a.start_time).localeCompare(String(b.start_time)));
   if(!gs.length){v.append(el("div",{class:"note",text:hiddenN?`${hiddenN} pick${hiddenN===1?" is":"s are"} in. Games show here once picks are revealed. ${revealText()}`:"Nobody has picked yet this week."}));return}
-  v.append(el("p",{class:"meta",style:"margin:4px 0 8px",text:"Only the games players picked. Live games are first and update every minute."}));
+  v.append(el("p",{class:"meta",style:"margin:4px 0 8px",text:"Only the games players picked. Live games are first, finished games are at the bottom. Updates every 20 seconds."}));
   for(const g of gs){
     const card=el("div",{class:"game"});
     const right=g.status==="postponed"?el("span",{class:"score",text:"Postponed"})
