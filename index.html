@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-11-29T16:20">
+<meta name="app-version" content="2026-11-29T18:10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -435,6 +435,12 @@ tr.out td{opacity:.5}
 .livechip .ldot{width:8px;height:8px;border-radius:50%;background:#FF4D4D;box-shadow:0 0 0 0 rgba(255,77,77,.7);animation:ldot 1.6s infinite}
 @keyframes ldot{70%{box-shadow:0 0 0 7px rgba(255,77,77,0)}100%{box-shadow:0 0 0 0 rgba(255,77,77,0)}}
 @media (prefers-reduced-motion:reduce){.livechip .ldot{animation:none}}
+.myteams{display:grid;gap:8px}
+.myteam{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;background:#fff}
+.myteam .mtsport{font-size:1.3rem}
+.myteam .mtname{flex:1;min-width:0;display:flex;flex-direction:column}
+.myteam .mtname small{color:var(--muted,#6b7785)}
+.myteam .mtgo{font-size:1.4rem;color:var(--muted,#6b7785)}
 @keyframes penpulse{50%{box-shadow:0 0 2px rgba(255,40,60,.2)}}
 @media (prefers-reduced-motion:reduce){.pentag{animation:none}}
 .penwho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;color:#FFE1E1}
@@ -601,7 +607,7 @@ function renderHeader(tabs){
   const row=el("div",{class:"hrow"},left);
   if(S.session){
     const meta=S.session.user.user_metadata||{};
-    const nm=S.team||meta.display_name||S.session.user.email;
+    const nm=S.first||meta.first_name||(S.session.user.email||"").split("@")[0];
     row.append(el("a",{class:"acct acctlink",href:"#profile","aria-label":"My profile"},avatarEl(myAvatar(),nm,38),el("div",{class:"acctname",text:nm}),el("div",{class:"acctsub",text:"Profile"})));
   }
   h.append(row);
@@ -756,12 +762,12 @@ async function joinWithCode(code){
     sb.from("profiles").select("display_name").eq("id",uid()).maybeSingle()]);
   if(mem){location.hash=`#pool/${pool.id}/saturday`;return}
   if(pool.ended){toast("This pool has ended.");location.hash="#home";return}
-  namePrompt({poolName:pool.name,def:(me&&me.display_name)||S.team||"",
+  namePrompt({poolName:pool.name,def:"",
     sub:`${pool.commissioner?pool.commissioner+" invited you. ":""}${pool.sport==="nfl"?"NFL · one pick every week":"NHL · one pick every Saturday"}`,
     join:async()=>{const{data,error}=await sb.rpc("join_by_code",{p_code:code});if(error)throw error;return data}});
 }
 function invitePrompt(i){
-  namePrompt({poolName:i.pool_name,def:S.team||"",sub:"You were invited by email.",
+  namePrompt({poolName:i.pool_name,def:"",sub:"You were invited by email.",
     join:async()=>{const{data,error}=await sb.rpc("accept_invite",{p_invite:i.id});if(error)throw error;return data},
     decline:async()=>{await sb.from("invites").delete().eq("id",i.id);route()}});
 }
@@ -887,8 +893,8 @@ function renderProfile(){
   const email=S.session.user.email;
   app.append(el("a",{class:"back",href:"#home",style:"display:inline-block;margin-bottom:10px;color:var(--blue)",text:"‹ My pools"}));
   // Avatar
-  const top=el("div",{class:"me",style:"margin-bottom:12px"},avatarEl(S.avatar,S.team,64),
-    el("div",{style:"flex:1;min-width:0"},el("div",{class:"who",style:"font-size:1.15rem",text:(S.team||"Your team")+(S.first?` (${S.first})`:"")}),el("div",{class:"used",text:email})));
+  const top=el("div",{class:"me",style:"margin-bottom:12px"},avatarEl(S.avatar,S.first||S.team,64),
+    el("div",{style:"flex:1;min-width:0"},el("div",{class:"who",style:"font-size:1.15rem",text:S.first||"Your profile"}),el("div",{class:"used",text:email})));
   const pick=el("div",{class:"panel"},el("h3",{text:"Your avatar"}),
     el("p",{class:"meta",style:"margin:0 0 10px",text:"Tap one to use it. Everyone in your pools sees it next to your name."}));
   const group=(title,list)=>{const g=el("div",{class:"avgrid"});
@@ -914,18 +920,29 @@ function renderProfile(){
     none.onclick=async()=>{const{error}=await sb.from("profiles").update({avatar:null,avatar_url:null}).eq("id",uid());if(error)return toast(errText(error));S.avatar=null;renderHeader(null);renderProfile()};pick.append(none)}
   // Names
   const fn=el("input",{type:"text",maxlength:"20",autocomplete:"given-name",value:S.first||"",placeholder:"First name"});
-  const tn=el("input",{type:"text",maxlength:"30",value:S.team||""});
-  const nb=el("button",{class:"btn",text:"Save names"});
-  nb.onclick=async()=>{const t=tn.value.trim(),f=cleanFirst(fn.value);
+  const nb=el("button",{class:"btn",text:"Save name"});
+  nb.onclick=async()=>{const f=cleanFirst(fn.value);
     if(!f)return toast("Enter your first name.");
-    if(t.length<2||t.includes("@"))return toast("Team names need 2 to 30 characters, with no @.");
     nb.disabled=true;
-    try{if(f!==S.first)await saveFirstName(f);
-      if(t!==S.team){const{error}=await sb.rpc("set_team_name",{p_name:t});if(error)throw error;S.team=t;await sb.auth.updateUser({data:{display_name:t}})}
-      toast("Saved");renderHeader(null);renderProfile()}catch(e){nb.disabled=false;toast(errText(e))}};
-  const names=el("div",{class:"panel"},el("h3",{text:"Your names"}),
-    el("label",{class:"field"},el("span",{text:"First name"}),fn,el("small",{class:"meta",style:"display:block;margin-top:4px",text:"Shown in brackets after your team name."})),
-    el("label",{class:"field"},el("span",{text:"Default team name"}),tn,el("small",{class:"meta",style:"display:block;margin-top:4px",text:"Used when you join a pool. You can use a different name inside each pool, on the My Team tab, until your first pick locks."})),nb);
+    try{if(f!==S.first)await saveFirstName(f);toast("Saved");renderHeader(null);renderProfile()}catch(e){nb.disabled=false;toast(errText(e))}};
+  const teams=el("div",{class:"myteams"},el("small",{class:"meta",text:"Loading…"}));
+  const names=el("div",{class:"panel"},el("h3",{text:"Your name"}),
+    el("label",{class:"field"},el("span",{text:"First name"}),fn,el("small",{class:"meta",style:"display:block;margin-top:4px",text:"This is you on your profile, and it shows in brackets after your team name in each pool."})),nb,
+    el("div",{class:"avhead",style:"margin-top:18px",text:"Your team names"}),
+    el("small",{class:"meta",style:"display:block;margin-bottom:8px",text:"Each pool has its own team name. To change one, open that pool's My Team tab (until your first pick locks)."}),teams);
+  (async()=>{
+    const{data:mem}=await sb.from("pool_members").select("pool_id,team_name").eq("user_id",uid());
+    const ids=(mem||[]).map(m=>m.pool_id);
+    const{data:pls}=ids.length?await sb.from("pools").select("id,name,sport").in("id",ids):{data:[]};
+    teams.innerHTML="";
+    if(!(mem||[]).length){teams.append(el("small",{class:"meta",text:"You haven’t joined a pool yet."}));return}
+    for(const m of mem){const pl=(pls||[]).find(x=>x.id===m.pool_id);if(!pl)continue;
+      teams.append(el("a",{class:"myteam",href:`#pool/${pl.id}/saturday`},
+        el("span",{class:"mtsport",text:pl.sport==="nfl"?"🏈":"🏒"}),
+        el("span",{class:"mtname"},el("b",{text:m.team_name||"No team name yet"}),el("small",{text:pl.name})),
+        el("span",{class:"mtgo",text:"›"})));
+    }
+  })();
   // Sign-in
   const cur=el("input",{type:"password",autocomplete:"current-password"});
   const p1=el("input",{type:"password",autocomplete:"new-password",minlength:"8"}),p2=el("input",{type:"password",autocomplete:"new-password",minlength:"8"});
@@ -968,7 +985,7 @@ async function loadHome(){
   if(pend&&pend.name){
     await sb.auth.updateUser({data:{pending_pool:null}});
     if(!S.pools.some(p=>p.commissioner_id===uid())){
-      const{data:id,error}=await sb.rpc("create_pool",{p_name:pend.name,p_sport:pend.sport||"nhl"});
+      const{data:id,error}=await sb.rpc("create_pool",{p_name:pend.name,p_sport:pend.sport||"nhl",p_team:(S.session.user.user_metadata||{}).display_name||null});
       if(!error&&id){toast("Your pool is ready. Invite your players next.");location.hash=`#pool/${id}/commish`;return}
     }
   }
@@ -1033,12 +1050,12 @@ function renderHome(){
   const name=el("input",{type:"text",placeholder:"e.g. Sunday Survivors",maxlength:"60","aria-label":"Survivor pool name"});
   const sport=el("select",{"aria-label":"Sport"},el("option",{value:"nhl",text:"NHL · pick a team every Saturday"}),el("option",{value:"nfl",text:"NFL · pick a team every week"}));
   const btn=el("button",{class:"btn",text:"Create pool"});
-  const poolTeam=el("input",{type:"text",maxlength:"30",value:S.team||"","aria-label":"Your team name for this pool"});
+  const poolTeam=el("input",{type:"text",maxlength:"30",value:"",placeholder:"e.g. Zero Pucks Given","aria-label":"Your team name for this pool"});
   btn.onclick=async()=>{const n=name.value.trim();if(!n)return name.focus();
     const t=poolTeam.value.trim();if(!t){toast("Enter your team name for this pool.");return poolTeam.focus()}
     if(t.length<2||t.includes("@"))return toast("Team names need 2 to 30 characters, with no @.");
     btn.disabled=true;
-    const{data,error}=await sb.rpc("create_pool",{p_name:n,p_sport:sport.value,p_team:t&&t!==S.team?t:null});
+    const{data,error}=await sb.rpc("create_pool",{p_name:n,p_sport:sport.value,p_team:t});
     if(error){toast(errText(error));btn.disabled=false;return}
     toast("Pool created. Invite your players next.");location.hash=`#pool/${data}/commish`};
   app.append(el("div",{class:"panel",style:"margin-top:18px"},el("h3",{text:"Start a new pool"}),
@@ -1046,7 +1063,7 @@ function renderHome(){
     el("label",{class:"field"},el("span",{text:"Sport"}),sport),
     el("label",{class:"field"},el("span",{text:"Your team name for this pool"}),poolTeam),
     el("label",{class:"field"},el("span",{text:"Survivor pool name"}),el("div",{class:"row"},name,btn))));
-  app.append(el("a",{class:"poolcard",href:"#profile"},el("div",{style:"display:flex;align-items:center;gap:12px"},avatarEl(S.avatar,S.team,44),
+  app.append(el("a",{class:"poolcard",href:"#profile"},el("div",{style:"display:flex;align-items:center;gap:12px"},avatarEl(S.avatar,S.first||S.team,44),
     el("div",{},el("strong",{text:"My profile"}),el("small",{text:"Avatar, names, password and sign out"}))),el("span",{class:"badge",text:"Open ›"})));
   const ib=installButton();if(ib)app.append(ib);
   offerInstall();
