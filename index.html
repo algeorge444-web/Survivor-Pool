@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-11-23T02:10">
+<meta name="app-version" content="2026-11-29T13:45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -428,6 +428,12 @@ tr.out td{opacity:.5}
 .downboard .sbnum.goal{color:#FF5A5A;text-shadow:0 0 6px rgba(255,60,60,.9),0 0 14px rgba(255,0,0,.4)}
 .lastplay.pbp{display:flex;gap:8px;align-items:baseline;margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid #F2C14E;color:#DCE5EF;font-size:.82rem}
 .pbptag{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:800;font-style:italic;font-size:.72rem;letter-spacing:.12em;color:#F2C14E;white-space:nowrap}
+.livechip{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 auto 10px;width:max-content;max-width:100%;padding:4px 12px;border-radius:999px;background:#12263A;color:#fff;font-size:.78rem}
+.livechip b{font-family:'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.12em;color:#FF6B6B}
+.livechip .lago{color:#cfd8e3}
+.livechip .ldot{width:8px;height:8px;border-radius:50%;background:#FF4D4D;box-shadow:0 0 0 0 rgba(255,77,77,.7);animation:ldot 1.6s infinite}
+@keyframes ldot{70%{box-shadow:0 0 0 7px rgba(255,77,77,0)}100%{box-shadow:0 0 0 0 rgba(255,77,77,0)}}
+@media (prefers-reduced-motion:reduce){.livechip .ldot{animation:none}}
 @keyframes penpulse{50%{box-shadow:0 0 2px rgba(255,40,60,.2)}}
 @media (prefers-reduced-motion:reduce){.pentag{animation:none}}
 .penwho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;color:#FFE1E1}
@@ -1064,7 +1070,7 @@ async function loadPool(id,quiet){
   const weeks=weekList();
   if(!sameWeek){S.picksIdx=null;S.gamesIdx=null}   // each pool opens on its own current week
   if(!sameWeek||S.weekIdx<0||S.weekIdx>=weeks.length){const i=weeks.findIndex(d=>!weekDone(d)&&!(pool.bye_weeks||[]).includes(d));S.weekIdx=i===-1?weeks.length-1:i}
-  S.loadedPool=id;
+  S.loadedPool=id;S.loadedAt=Date.now();
   S.spectator=!isC&&!S.standings.some(r=>r.user_id===uid());
   if(!S.spectator)startChat(id);
 }
@@ -1083,7 +1089,7 @@ function renderPool(tab){
     renderHeader([["standings","Standings"],["games","Games"],["picks","All Picks"]]);
     const app=$("app");app.replaceChildren(el("div",{class:"note",style:"margin-bottom:12px",text:"👀 You’re spectating this pool. Follow the standings, the live games people picked, and everyone’s picks once they’re revealed. You’re not playing in it."}));
     requestAnimationFrame(()=>fitNames(app));
-    if(tab==="picks"){renderWinner(app);renderAllPicks(app)}else if(tab==="games")renderSpectateGames(app);else if(tab==="rules")renderRules(app);else renderStandings(app);
+    if(tab==="picks"){renderWinner(app);renderAllPicks(app)}else if(tab==="games"){renderSpectateGames(app);liveChip(app)}else if(tab==="rules")renderRules(app);else renderStandings(app);
     return;
   }
   requestAnimationFrame(()=>fitNames($("app")));
@@ -1100,7 +1106,7 @@ function renderPool(tab){
   else if(tab==="rules")renderRules(app);
   else if(tab==="chat")renderChat(app);
   else if(tab==="commish")renderCommishTools(app);
-  else renderSaturday(app);
+  else{renderSaturday(app);liveChip(app)}
 }
 
 function renderSaturday(v){
@@ -1474,6 +1480,17 @@ function rinkEl(g){
       el("span",{class:"penwho"},el("b",{text:parts[0]||""}),parts.length>1?el("small",{text:parts.slice(1).join(" · ")}):null),left?el("span",{class:"pentime",text:left}):null));
   }
   return wrap;
+}
+// Little "LIVE · updated 8s ago" chip on screens with live games, so you can see it's refreshing.
+function liveChip(v){
+  if(!(S.games||[]).some(g=>g.status==="live"))return;
+  const c=el("div",{class:"livechip",id:"livechip"},el("span",{class:"ldot"}),el("b",{text:"LIVE"}),el("span",{class:"lago"}));
+  v.prepend(c);tickChip();
+}
+function tickChip(){
+  const c=document.getElementById("livechip");if(!c)return;
+  const s=Math.max(0,Math.round((Date.now()-(S.loadedAt||Date.now()))/1000));
+  c.querySelector(".lago").textContent=`· auto-updating · updated ${s<5?"just now":s<60?s+"s ago":Math.floor(s/60)+"m ago"}`;
 }
 // Brighter version of a team colour, readable on navy.
 function lighten(hex){const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex||"");if(!m)return"#fff";
@@ -2361,11 +2378,20 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.service
     }
   }
   route();
-  let tick=0;
-  setInterval(()=>{tick++;const r=parseRoute();
-    // Every 30 seconds while a game is live, otherwise once a minute.
-    const live=(S.games||[]).some(g=>g.status==="live");
-    if((live||tick%2===0)&&document.visibilityState==="visible"&&S.session&&r.view==="pool"&&r.tab!=="commish"&&r.tab!=="chat")refresh()},30000);
+  // Live auto-refresh: every 20 seconds while a game is on, otherwise once a minute.
+  // A quick check runs every 5 seconds so it catches up straight away if the phone paused the app.
+  let busy=false;
+  const auto=async(force)=>{
+    const r=parseRoute();
+    if(busy||document.visibilityState!=="visible"||!S.session||r.view!=="pool"||!S.pool||r.tab==="commish"||r.tab==="chat")return;
+    const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;   // don't wipe what someone is typing
+    const gap=(S.games||[]).some(g=>g.status==="live")?20000:60000;
+    if(!force&&Date.now()-(S.loadedAt||0)<gap-2500)return;
+    busy=true;try{await refresh()}catch{}finally{busy=false}
+  };
+  setInterval(()=>{auto();tickChip()},5000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")auto(true)});
+  addEventListener("pageshow",()=>auto(true));addEventListener("focus",()=>auto(true));addEventListener("online",()=>auto(true));
 })();
 </script>
 </body>
