@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-11-29T19:50">
+<meta name="app-version" content="2026-11-30T16:20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1082,7 +1082,7 @@ function homeDeadline(p){
   const urgent=ms<24*3600e3&&!h.has_pick&&h.alive;
   return el("div",{class:"hdl"+(urgent?" urgent":"")+(h.has_pick?" done":"")},
     el("span",{text:h.has_pick?"✅":!h.alive?"👀":"⏳"}),
-    el("span",{text:h.has_pick?`${lbl}: picked · locks ${when}`:!h.alive?`${lbl} locks ${when}`:`${lbl} · picks lock in`}),
+    el("span",{text:h.has_pick?`${lbl}: picked · locks ${when}`:!h.alive?`${lbl} locks ${when}`:`${lbl} · ${p.lock_mode==="game"?"next game starts in":"picks lock in"}`}),
     h.has_pick||!h.alive?null:el("b",{class:"hcount","data-dl":h.deadline,text:untilText(ms)}),
     h.has_pick||!h.alive?null:el("span",{class:"hwhen",text:`Locks ${when}`}));
 }
@@ -1158,6 +1158,7 @@ function renderHome(){
 }
 
 /* ---------- Pool data ---------- */
+function pinWeek(k,i){const d=weekList()[i];if(!S.pool||!d)return;S.sel=S.sel||{};S.sel[S.pool.id]={...(S.sel[S.pool.id]||{}),[k]:d}}
 async function loadPool(id,quiet){
   const{data:pool,error}=await sb.from("pools").select("*").eq("id",id).maybeSingle();
   if(error||!pool){S.pool=null;S.loadedPool=null;if(!quiet)toast("You don’t have access to that pool.");return}
@@ -1174,8 +1175,14 @@ async function loadPool(id,quiet){
   S.pool=pool;S.games=games.data||[];S.myPicks=mine.data||[];S.standings=st.data||[];S.allPicks=all.data||[];S.pending=pend.data||[];
   S.stats={};for(const t of ts.data||[])S.stats[t.team]=t;
   const weeks=weekList();
-  if(!sameWeek){S.picksIdx=null;S.gamesIdx=null}   // each pool opens on its own current week
-  if(!sameWeek||S.weekIdx<0||S.weekIdx>=weeks.length){const i=weeks.findIndex(d=>!weekDone(d)&&!(pool.bye_weeks||[]).includes(d));S.weekIdx=i===-1?weeks.length-1:i}
+  // Each pool opens on its current week. A week you pick yourself sticks (through refreshes, tabs and
+  // going back to My pools) until the app is reopened.
+  const sel=(S.sel||{})[id]||{},at=dt=>dt?weeks.indexOf(dt):-1;
+  const def=(()=>{const i=weeks.findIndex(d=>!weekDone(d)&&!(pool.bye_weeks||[]).includes(d));return i===-1?weeks.length-1:i})();
+  S.weekIdx=at(sel.w)>=0?at(sel.w):def;
+  S.picksIdx=at(sel.p)>=0?at(sel.p):null;
+  S.gamesIdx=at(sel.g)>=0?at(sel.g):null;
+  void sameWeek;
   S.loadedPool=id;S.loadedAt=Date.now();
   S.spectator=!isC&&!S.standings.some(r=>r.user_id===uid());
   if(!S.spectator)startChat(id);
@@ -1186,7 +1193,18 @@ const weekList=()=>[...new Set(S.games.map(g=>g.game_date))].filter(d=>!S.pool||
 const isOwner=()=>S.pool&&S.pool.commissioner_id===uid();
 const isCoOf=(po,u)=>!!po&&(po.co_commissioners||[]).includes(u);
 const isCommish=()=>isOwner()||isCoOf(S.pool,uid());
-async function refresh(){if(S.pool){await loadPool(S.pool.id,true);if(S.pool)renderPool(parseRoute().tab)}}
+// Background refresh: keep your place on the page and anything you had opened.
+async function refresh(){
+  if(!S.pool)return;
+  await loadPool(S.pool.id,true);if(!S.pool)return;
+  const app=$("app"),y=window.scrollY;
+  const open=[...app.querySelectorAll("details[data-key]")].filter(d=>d.open).map(d=>d.dataset.key);
+  app.style.minHeight=app.offsetHeight+"px";
+  renderPool(parseRoute().tab);
+  for(const k of open){const d=app.querySelector(`details[data-key="${k}"]`);if(d)d.open=true}
+  window.scrollTo(0,y);
+  requestAnimationFrame(()=>{app.style.minHeight="";window.scrollTo(0,y)});
+}
 
 /* ---------- Pool views ---------- */
 function renderPool(tab){
@@ -1233,8 +1251,8 @@ function renderSaturday(v){
     renderMyPicks(v,counts,limit);v.append(remindersPanel());return;
   }
   const d=weeks[S.weekIdx];
-  const prev=el("button",{"aria-label":`Previous ${sportOf().slate}`,text:"‹",onclick:()=>{S.weekIdx--;renderPool("saturday")}});prev.disabled=S.weekIdx<=0;
-  const next=el("button",{"aria-label":`Next ${sportOf().slate}`,text:"›",onclick:()=>{S.weekIdx++;renderPool("saturday")}});next.disabled=S.weekIdx>=weeks.length-1;
+  const prev=el("button",{"aria-label":`Previous ${sportOf().slate}`,text:"‹",onclick:()=>{S.weekIdx--;pinWeek("w",S.weekIdx);renderPool("saturday")}});prev.disabled=S.weekIdx<=0;
+  const next=el("button",{"aria-label":`Next ${sportOf().slate}`,text:"›",onclick:()=>{S.weekIdx++;pinWeek("w",S.weekIdx);renderPool("saturday")}});next.disabled=S.weekIdx>=weeks.length-1;
   v.append(el("div",{class:"weekbar"},prev,el("h2",{text:slateTitle(d)}),next));
   const gs=gamesOn(d);
   const oddsAt=gs.map(g=>g.odds_updated_at).filter(Boolean).sort().pop();
@@ -1371,7 +1389,7 @@ function matchupNotes(g){
     row("Streak",A.streak||"—",H.streak||"—"),
     row(nfl?"Points scored / game":"Goals for / game",num(A.pf),num(H.pf),+A.pf,+H.pf),
     row(nfl?"Points allowed / game":"Goals against / game",num(A.pa),num(H.pa),-A.pa,-H.pa));
-  return el("details",{class:"matchup"},
+  return el("details",{class:"matchup","data-key":"mn"+g.id},
     el("summary",{},el("span",{},"Matchup notes",e&&e.team?el("b",{text:` · Edge: ${e.team}`}):null)),
     el("table",{class:"mtable"},el("thead",{},el("tr",{},el("th",{text:""}),el("th",{text:g.away}),el("th",{text:g.home}))),body),
     e?el("div",{class:"edge"},e.team?el("b",{text:`Edge: ${teamName(e.team)} — `}):null,e.team?e.text:e.text):null);
@@ -1394,7 +1412,7 @@ function pickOfWeek(d,counts,limit,myPick){
 }
 // NFL pick planner: which teams you still have, and who they play over the next weeks.
 function plannerEl(d){
-  const box=el("details",{class:"planner"});
+  const box=el("details",{class:"planner","data-key":"planner"});
   box.append(el("summary",{},el("span",{text:"🗓️ Pick planner"}),el("small",{text:"Teams you have left and who they play"})));
   const body=el("div",{class:"plbody"},el("small",{class:"meta",text:"Loading the schedule…"}));box.append(body);
   box.addEventListener("toggle",async()=>{
@@ -1681,8 +1699,8 @@ function renderSpectateGames(v){
   if(!weeks.length){v.append(el("div",{class:"note",text:"No games loaded yet."}));return}
   if(S.gamesIdx==null||S.gamesIdx<0||S.gamesIdx>=weeks.length)S.gamesIdx=S.weekIdx;
   const d=weeks[S.gamesIdx];
-  const prev=el("button",{"aria-label":`Previous ${sportOf().slate}`,text:"‹",onclick:()=>{S.gamesIdx--;renderPool("games")}});prev.disabled=S.gamesIdx<=0;
-  const next=el("button",{"aria-label":`Next ${sportOf().slate}`,text:"›",onclick:()=>{S.gamesIdx++;renderPool("games")}});next.disabled=S.gamesIdx>=weeks.length-1;
+  const prev=el("button",{"aria-label":`Previous ${sportOf().slate}`,text:"‹",onclick:()=>{S.gamesIdx--;pinWeek("g",S.gamesIdx);renderPool("games")}});prev.disabled=S.gamesIdx<=0;
+  const next=el("button",{"aria-label":`Next ${sportOf().slate}`,text:"›",onclick:()=>{S.gamesIdx++;pinWeek("g",S.gamesIdx);renderPool("games")}});next.disabled=S.gamesIdx>=weeks.length-1;
   v.append(el("div",{class:"weekbar"},prev,el("h2",{text:slateTitle(d)}),next));
   if(isBye(d)){v.append(el("div",{class:"note",text:"Bye week for everyone. No picks this week."}));return}
   const shown=S.allPicks.filter(p=>p.game_date===d&&!p.hidden&&p.team);
@@ -1784,7 +1802,7 @@ function renderJourney(v,me,tab){
     else{cls="";inner="–";what="no pick"}
     const isCur=i===S.weekIdx&&(tab==="saturday"||!tab);
     const b=el("button",{class:`ring ${cls}${isCur?" cur":""}`,"aria-label":`${lbl}: ${what}`,
-      onclick:()=>{S.weekIdx=i;if(parseRoute().tab==="saturday")renderPool("saturday");else location.hash=`#pool/${S.pool.id}/saturday`}},
+      onclick:()=>{S.weekIdx=i;pinWeek("w",i);if(parseRoute().tab==="saturday")renderPool("saturday");else location.hash=`#pool/${S.pool.id}/saturday`}},
       el("div",{class:"c"},inner),el("small",{text:lbl}));
     if(i===cur)curEl=b;
     strip.append(b);
@@ -1830,8 +1848,8 @@ function renderAllPicks(v){
   if(!weeks.length){v.append(el("div",{class:"note",text:S.pool.ended_at?"This pool has ended.":"No games loaded yet."}));return}
   if(S.picksIdx==null||S.picksIdx<0||S.picksIdx>=weeks.length)S.picksIdx=S.weekIdx;
   const d=weeks[S.picksIdx];
-  const prev=el("button",{"aria-label":`Previous ${sportOf().slate}`,text:"‹",onclick:()=>{S.picksIdx--;renderPool("picks")}});prev.disabled=S.picksIdx<=0;
-  const next=el("button",{"aria-label":`Next ${sportOf().slate}`,text:"›",onclick:()=>{S.picksIdx++;renderPool("picks")}});next.disabled=S.picksIdx>=weeks.length-1;
+  const prev=el("button",{"aria-label":`Previous ${sportOf().slate}`,text:"‹",onclick:()=>{S.picksIdx--;pinWeek("p",S.picksIdx);renderPool("picks")}});prev.disabled=S.picksIdx<=0;
+  const next=el("button",{"aria-label":`Next ${sportOf().slate}`,text:"›",onclick:()=>{S.picksIdx++;pinWeek("p",S.picksIdx);renderPool("picks")}});next.disabled=S.picksIdx>=weeks.length-1;
   v.append(el("div",{class:"weekbar"},prev,el("h2",{text:slateTitle(d)}),next));
 
   const gs=gamesOn(d);
@@ -2548,7 +2566,11 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.service
     busy=true;try{await refresh()}catch{}finally{busy=false}
   };
   setInterval(()=>{auto();tickChip()},5000);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")auto(true)});
+  let hiddenAt=0;
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="hidden"){hiddenAt=Date.now();return}
+    if(hiddenAt&&Date.now()-hiddenAt>30*60e3){S.sel={};S.loadedPool=null;route();return}   // back after a while: start on the current week again
+    auto(true)});
   addEventListener("pageshow",()=>auto(true));addEventListener("focus",()=>auto(true));addEventListener("online",()=>auto(true));
 })();
 </script>
