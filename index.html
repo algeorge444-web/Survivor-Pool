@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-11-29T18:10">
+<meta name="app-version" content="2026-11-29T19:50">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -441,6 +441,48 @@ tr.out td{opacity:.5}
 .myteam .mtname{flex:1;min-width:0;display:flex;flex-direction:column}
 .myteam .mtname small{color:var(--muted,#6b7785)}
 .myteam .mtgo{font-size:1.4rem;color:var(--muted,#6b7785)}
+.recapmsg{align-self:stretch;margin:8px 4px;padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,#12263A,#1b3a5c);color:#fff;box-shadow:0 2px 10px rgba(18,38,58,.25)}
+.recapmsg .rchead{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;color:#F2C14E}
+.recapmsg .rcline{font-size:.92rem;line-height:1.45}
+.recapmsg .when{color:#9fb3c8;margin-top:6px}
+.recapmsg .when button,.recapmsg>button{color:#ffb4b4}
+.pickdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#E0242F;margin-left:8px;vertical-align:middle;box-shadow:0 0 0 3px rgba(224,36,47,.18)}
+.hdl{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;font-size:.84rem;color:var(--ink)}
+.hdl .hcount{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:.03em}
+.hdl .hwhen{flex-basis:100%;padding-left:22px;color:var(--muted);font-size:.78rem}
+.hdl.urgent{color:#B3161E}.hdl.urgent .hcount{color:#B3161E}
+.hdl.done{color:#1c7a45}
+.planner{margin:10px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.planner>summary{position:relative;padding-right:34px!important;cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:12px 14px;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-size:1.2rem;font-weight:700}
+.planner>summary::-webkit-details-marker{display:none}
+.planner>summary::after{content:"▾";position:absolute;right:14px;top:12px;color:var(--muted)}
+.planner[open]>summary::after{content:"▴"}
+.planner>summary small{font-family:inherit;font-size:.85rem;font-weight:500;color:var(--muted)}
+.plbody{padding:0 12px 12px}
+.plscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pltable{border-collapse:collapse;width:100%;font-size:.82rem;white-space:nowrap}
+.pltable th{position:sticky;top:0;background:#12263A;color:#fff;font-weight:700;padding:6px 8px;text-align:center}
+.pltable th:first-child{text-align:left;position:sticky;left:0;z-index:2}
+.pltable td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center}
+.pltable td.plteam{position:sticky;left:0;background:var(--surface);text-align:left;display:flex;align-items:center;gap:6px}
+.pltable td.plteam .logo{width:20px;height:20px}
+.pltable td.plteam small{color:var(--muted);font-size:.7rem}
+.pltable td.plh{font-weight:700;color:#12263A}
+.pltable td.pla{color:#4a5a6b}
+.pltable td.plb{color:#B3161E;font-weight:700;font-size:.72rem}
+.pltable tr.gone td{opacity:.4}
+.hallhead{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
+.hallhead h2{margin:0;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-size:1.9rem;letter-spacing:.02em}
+.hallcup{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE9A8,#F2C14E 55%,#B8861B);font-size:1.8rem;box-shadow:0 4px 14px rgba(184,134,27,.35)}
+.hallcup.sm{width:44px;height:44px;font-size:1.35rem}
+.hallpool{margin:18px 0 8px;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-size:1.3rem}
+.hallcard{position:relative;display:flex;align-items:stretch;min-height:96px;margin-bottom:10px;border-radius:14px;overflow:hidden;background:#12263A;color:#fff;box-shadow:0 3px 12px rgba(18,38,58,.2)}
+.hallart{width:42%;max-width:220px;object-fit:cover;object-position:center;flex:none}
+.hallinfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:12px 14px;background:linear-gradient(90deg,rgba(18,38,58,.2),#12263A 30%)}
+.hallinfo strong{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-size:1.3rem;line-height:1.1}
+.hallinfo small{color:#cfd8e3}
+.hallseason{align-self:flex-start;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#12263A;background:#F2C14E;padding:2px 8px;border-radius:99px}
+.hallx{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:99px;padding:2px 8px;font-size:.75rem}
 @keyframes penpulse{50%{box-shadow:0 0 2px rgba(255,40,60,.2)}}
 @media (prefers-reduced-motion:reduce){.pentag{animation:none}}
 .penwho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;color:#FFE1E1}
@@ -575,7 +617,7 @@ function puckRow(left,total){const r=el("div",{class:"pucks","aria-label":`${lef
   return r}
 
 /* ---------- Routing ---------- */
-function parseRoute(){const p=location.hash.slice(1).split("/");if(p[0]==="join"&&p[1])return{view:"join",code:decodeURIComponent(p[1])};if(p[0]==="pool"&&p[1])return{view:"pool",id:p[1],tab:["picks","standings","rules","chat","commish","games"].includes(p[2])?p[2]:"saturday"};if(p[0]==="profile")return{view:"profile"};return{view:"home"}}
+function parseRoute(){const p=location.hash.slice(1).split("/");if(p[0]==="join"&&p[1])return{view:"join",code:decodeURIComponent(p[1])};if(p[0]==="pool"&&p[1])return{view:"pool",id:p[1],tab:["picks","standings","rules","chat","commish","games"].includes(p[2])?p[2]:"saturday"};if(p[0]==="profile")return{view:"profile"};if(p[0]==="hall")return{view:"hall"};return{view:"home"}}
 
 async function route(){
   if(!configured)return renderSetupNeeded();
@@ -590,7 +632,7 @@ async function route(){
   }else{
     S.loadedPool=null;S.pool=null;
     renderHeader(null);
-    await loadHome();if(parseRoute().view==="profile"){renderHeader(null);renderProfile()}else if(parseRoute().view==="home"&&S.invites.length)invitePrompt(S.invites[0]);else if(parseRoute().view==="home")renderHome();
+    await loadHome();if(parseRoute().view==="profile"){renderHeader(null);renderProfile()}else if(parseRoute().view==="home"&&S.invites.length)invitePrompt(S.invites[0]);else if(parseRoute().view==="home")renderHome();else if(parseRoute().view==="hall"){renderHeader(null);renderHall()}
   }
 }
 addEventListener("hashchange",route);
@@ -979,6 +1021,7 @@ async function loadHome(){
   const [inv,pools,me]=await Promise.all([sb.rpc("my_invites"),sb.from("pools").select("id,name,sport,friendly,ended_at,commissioner_id,co_commissioners,lives,max_picks_per_team").order("created_at"),
     sb.from("profiles").select("display_name,first_name,avatar,avatar_url").eq("id",uid()).maybeSingle()]);
   const{data:spec}=await sb.from("pool_spectators").select("pool_id").eq("user_id",uid());
+  const{data:hs}=await sb.rpc("home_status");S.homeStatus=hs||[];
   S.spectating=new Set((spec||[]).map(x=>x.pool_id));
   S.invites=inv.data||[];S.pools=pools.data||[];
   const pend=(S.session.user.user_metadata||{}).pending_pool;
@@ -1026,6 +1069,49 @@ function installButton(){
       try{a.clearModalDisplayCount();a.show("en")}catch{toast("Couldn’t open the guide. Try again in Safari or Chrome.")}}}));
 }
 
+// Home screen: "Picks lock in 2d 4h" and a red dot when you still need to pick.
+const statusOf=id=>(S.homeStatus||[]).find(x=>x.pool_id===id);
+const needsPick=id=>{const h=statusOf(id);return !!(h&&h.alive&&!h.has_pick)};
+function untilText(ms){const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;
+  return d?`${d}d ${h}h`:h?`${h}h ${mm}m`:`${mm}m`}
+function homeDeadline(p){
+  const h=statusOf(p.id);if(!h||!h.deadline)return null;
+  const ms=new Date(h.deadline)-Date.now();if(ms<=0)return null;
+  const when=new Date(h.deadline).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"});
+  const lbl=h.week_label||(p.sport==="nfl"?"This week":"Saturday");
+  const urgent=ms<24*3600e3&&!h.has_pick&&h.alive;
+  return el("div",{class:"hdl"+(urgent?" urgent":"")+(h.has_pick?" done":"")},
+    el("span",{text:h.has_pick?"✅":!h.alive?"👀":"⏳"}),
+    el("span",{text:h.has_pick?`${lbl}: picked · locks ${when}`:!h.alive?`${lbl} locks ${when}`:`${lbl} · picks lock in`}),
+    h.has_pick||!h.alive?null:el("b",{class:"hcount","data-dl":h.deadline,text:untilText(ms)}),
+    h.has_pick||!h.alive?null:el("span",{class:"hwhen",text:`Locks ${when}`}));
+}
+setInterval(()=>document.querySelectorAll(".hcount").forEach(e=>{e.textContent=untilText(new Date(e.dataset.dl)-Date.now())}),30000);
+/* ---------- Hall of Champions ---------- */
+const seasonLabel=po=>{const y=+((po.start_date||"").slice(0,4))||new Date().getFullYear();return po.sport==="nfl"?`${y} season`:`${y}–${String(y+1).slice(2)} season`};
+async function renderHall(){
+  const app=$("app");app.replaceChildren(el("a",{class:"back",href:"#home",text:"‹ My pools"}),el("p",{class:"meta",text:"Loading…"}));
+  const{data:ch}=await sb.from("champions").select("id,pool_id,season,names,note,created_at").order("season",{ascending:false});
+  const ids=[...new Set((ch||[]).map(c=>c.pool_id))];
+  const{data:pls}=ids.length?await sb.from("pools").select("id,name,sport,commissioner_id,co_commissioners").in("id",ids):{data:[]};
+  app.replaceChildren(el("a",{class:"back",href:"#home",text:"‹ My pools"}),
+    el("div",{class:"hallhead"},el("div",{class:"hallcup",text:"🏆"}),el("div",{},el("h2",{text:"Hall of Champions"}),el("small",{class:"meta",text:"Every pool winner, season after season. Bragging rights live forever."}))));
+  if(!(ch||[]).length){app.append(el("div",{class:"note",text:"No champions yet. When a pool has a winner, they’re added here automatically. Commissioners can add past winners from Commish Tools."}));return}
+  for(const pl of (pls||[]).sort((a,b)=>a.sport.localeCompare(b.sport))){
+    const list=(ch||[]).filter(c=>c.pool_id===pl.id);
+    const boss=pl.commissioner_id===uid()||(pl.co_commissioners||[]).includes(uid());
+    app.append(el("h3",{class:"hallpool",text:`${pl.sport==="nfl"?"🏈":"🏒"} ${pl.name}`}));
+    for(const c of list){
+      const card=el("div",{class:"hallcard "+pl.sport},
+        el("img",{class:"hallart",src:pl.sport==="nfl"?"winner-nfl.jpg":"winner-nhl.jpg",alt:"",loading:"lazy"}),
+        el("div",{class:"hallinfo"},el("span",{class:"hallseason",text:c.season}),el("strong",{text:c.names}),c.note?el("small",{text:c.note}):null));
+      if(boss){const x=el("button",{class:"hallx",title:"Remove",text:"✕"});
+        x.onclick=async()=>{if(x.dataset.armed!=="1"){x.dataset.armed="1";x.textContent="Remove?";return}
+          const{error}=await sb.rpc("remove_champion",{c:c.id});if(error)return toast(errText(error));renderHall()};card.append(x)}
+      app.append(card);
+    }
+  }
+}
 function renderHome(){
   const app=$("app");app.replaceChildren();
   for(const i of S.invites){
@@ -1041,7 +1127,7 @@ function renderHome(){
   if(!S.pools.length)app.append(el("div",{class:"note",text:"You’re not in any pools yet. Create one below, or ask a commissioner to invite your email."}));
   for(const p of S.pools){
     app.append(el("a",{class:"poolcard",href:`#pool/${p.id}/saturday`},
-      el("div",{},el("strong",{text:p.name}),el("small",{text:`${SPORTS[p.sport||"nhl"].blurb} · ${p.lives} ${p.lives===1?"life":"lives"} · each team ${p.max_picks_per_team===2?"twice":"once"}`})),
+      el("div",{style:"min-width:0"},el("strong",{},p.name,needsPick(p.id)?el("span",{class:"pickdot",title:"You haven’t picked yet"}):null),el("small",{text:`${SPORTS[p.sport||"nhl"].blurb} · ${p.lives} ${p.lives===1?"life":"lives"} · each team ${p.max_picks_per_team===2?"twice":"once"}`}),homeDeadline(p)),
       el("div",{class:"acts",style:"justify-content:flex-end"},el("span",{class:"badge",text:SPORTS[p.sport||"nhl"].label}),
         p.ended_at?el("span",{class:"badge",text:"Final"}):null,
         p.friendly?el("span",{class:"badge friendly-b",text:"🏆 Friendly"}):null,
@@ -1063,6 +1149,8 @@ function renderHome(){
     el("label",{class:"field"},el("span",{text:"Sport"}),sport),
     el("label",{class:"field"},el("span",{text:"Your team name for this pool"}),poolTeam),
     el("label",{class:"field"},el("span",{text:"Survivor pool name"}),el("div",{class:"row"},name,btn))));
+  app.append(el("a",{class:"poolcard hallcardlink",href:"#hall"},el("div",{style:"display:flex;align-items:center;gap:12px"},el("span",{class:"hallcup sm",text:"🏆"}),
+    el("div",{},el("strong",{text:"Hall of Champions"}),el("small",{text:"Past pool winners, season after season"}))),el("span",{class:"badge",text:"Open ›"})));
   app.append(el("a",{class:"poolcard",href:"#profile"},el("div",{style:"display:flex;align-items:center;gap:12px"},avatarEl(S.avatar,S.first||S.team,44),
     el("div",{},el("strong",{text:"My profile"}),el("small",{text:"Avatar, names, password and sign out"}))),el("span",{class:"badge",text:"Open ›"})));
   const ib=installButton();if(ib)app.append(ib);
@@ -1182,6 +1270,7 @@ function renderSaturday(v){
   }
 
   if(me&&alive&&!bye)renderPickOfWeek(v,d,counts,limit,myPick);
+  if(me&&alive&&S.pool.sport==="nfl"&&!S.pool.ended_at)v.append(plannerEl(d));
 
   // Once picks are revealed: your game first, then games others picked (most pickers first), then the rest.
   const shown=S.allPicks.filter(p=>p.game_date===d&&!p.hidden&&p.team);
@@ -1302,6 +1391,35 @@ function pickOfWeek(d,counts,limit,myPick){
   cands.sort((a,b)=>b.score-a.score);
   const avail=c=>(counts[c.team]||0)-(myPick===c.team?1:0)<limit;
   return{best:cands[0],mine:cands.find(avail),hasOdds};
+}
+// NFL pick planner: which teams you still have, and who they play over the next weeks.
+function plannerEl(d){
+  const box=el("details",{class:"planner"});
+  box.append(el("summary",{},el("span",{text:"🗓️ Pick planner"}),el("small",{text:"Teams you have left and who they play"})));
+  const body=el("div",{class:"plbody"},el("small",{class:"meta",text:"Loading the schedule…"}));box.append(body);
+  box.addEventListener("toggle",async()=>{
+    if(!box.open||box.dataset.done)return;box.dataset.done="1";
+    if(!S.sched){const{data}=await sb.from("nfl_schedule").select("week,week_label,game_date,away,home").gte("game_date",d).order("game_date");S.sched=data||[]}
+    const weeks=[...new Set(S.sched.map(g=>g.game_date))].filter(x=>x>=d).slice(0,6);
+    const limit=S.pool.max_picks_per_team||1;
+    const used={};for(const pk of S.myPicks||[])if(pk.team&&pk.game_date!==d){(used[pk.team]=used[pk.team]||[]).push(pk.game_date)}
+    const wk=x=>{const g=S.sched.find(y=>y.game_date===x);return g&&g.week_label?g.week_label.replace("Week ","Wk "):x.slice(5)};
+    const opp=(t,x)=>{const g=S.sched.find(y=>y.game_date===x&&(y.away===t||y.home===t));return g?(g.home===t?"vs "+g.away:"@ "+g.home):null};
+    const teams=Object.keys(NFL_TEAMS).sort((a,b)=>((used[a]||[]).length>=limit)-((used[b]||[]).length>=limit)||a.localeCompare(b));
+    const left=teams.filter(t=>(used[t]||[]).length<limit).length;
+    const tbl=el("table",{class:"pltable"});
+    tbl.append(el("thead",{},el("tr",{},el("th",{text:"Team"}),...weeks.map(x=>el("th",{text:x===d?"This wk":wk(x)})))));
+    const tb=el("tbody");
+    for(const t of teams){
+      const gone=(used[t]||[]).length>=limit;
+      tb.append(el("tr",{class:gone?"gone":""},
+        el("td",{class:"plteam"},teamLogo(t,true),el("b",{text:t}),gone?el("small",{text:"used"}):null),
+        ...weeks.map(x=>{const o=opp(t,x);return el("td",{class:o?(o.startsWith("vs")?"plh":"pla"):"plb",text:o||"BYE"})})));
+    }
+    tbl.append(tb);
+    body.replaceChildren(el("p",{class:"meta",style:"margin:0 0 8px",text:`You have ${left} of 32 teams left. “vs” is a home game, “@” is away. Used teams are greyed out at the bottom.`}),el("div",{class:"plscroll"},tbl));
+  });
+  return box;
 }
 function renderPickOfWeek(v,d,counts,limit,myPick){
   const p=pickOfWeek(d,counts,limit,myPick);if(!p)return;
@@ -1799,6 +1917,8 @@ function renderWinner(v){
   const year=(S.pool.start_date||"").slice(0,4)||String(new Date().getFullYear());
   const unit=nfl?"Week":"Saturday";
   const names=w.list.map(r=>r.display_name||"Player");
+  if((S.pool.ended_at||seasonOver())&&S.champSaved!==S.pool.id){S.champSaved=S.pool.id;
+    sb.rpc("record_champion",{p:S.pool.id,p_season:seasonLabel(S.pool),p_names:names.join(" & "),p_users:w.list.map(r=>r.user_id),p_note:w.why}).then(()=>{},()=>{})}
   const title=co?`Co-winners: ${names.join(" & ")}`:names[0];
   const share=async()=>{
     const text=`🏆 ${co?names.join(" & ")+" are the co-champions":names[0]+" is the champion"} of ${S.pool.name}! Survived ${weeks} ${unit.toLowerCase()}${weeks===1?"":"s"}.`;
@@ -1906,7 +2026,7 @@ async function startChat(poolId){
   const c=S.chat;if(c.pool===poolId)return;
   if(c.channel){try{sb.removeChannel(c.channel)}catch{}c.channel=null}
   c.pool=poolId;c.msgs=[];c.live=false;
-  const{data}=await sb.from("messages").select("id,user_id,body,created_at").eq("pool_id",poolId).order("created_at",{ascending:false}).limit(150);
+  const{data}=await sb.from("messages").select("id,user_id,body,created_at,kind").eq("pool_id",poolId).order("created_at",{ascending:false}).limit(150);
   if(c.pool!==poolId)return;
   c.msgs=(data||[]).reverse();
   c.channel=sb.channel(`chat-${poolId}`)
@@ -1921,7 +2041,7 @@ async function startChat(poolId){
 setInterval(async()=>{
   const c=S.chat,r=parseRoute();
   if(!c.pool||c.live||r.tab!=="chat"||document.visibilityState!=="visible")return;
-  const{data}=await sb.from("messages").select("id,user_id,body,created_at").eq("pool_id",c.pool).order("created_at",{ascending:false}).limit(150);
+  const{data}=await sb.from("messages").select("id,user_id,body,created_at,kind").eq("pool_id",c.pool).order("created_at",{ascending:false}).limit(150);
   if(data){c.msgs=data.reverse();chatChanged()}
 },20000);
 function chatChanged(){
@@ -1952,6 +2072,12 @@ function renderChatMessages(){
         const{error}=await sb.from("messages").delete().eq("id",m.id);
         if(error)return toast(errText(error));c.msgs=c.msgs.filter(x=>x.id!==m.id);renderChatMessages()};
       when.append(del);
+    }
+    if(m.kind==="recap"){
+      const [head,...lines]=String(m.body).split("\n");
+      box.append(el("div",{class:"recapmsg"},el("div",{class:"rchead"},el("span",{text:"📣"}),el("b",{text:head})),
+        ...lines.map(l=>el("div",{class:"rcline",text:l})),el("div",{class:"when",text:when.firstChild.textContent+" · posted automatically"}),isCommish()?when.querySelector("button")||"":""));
+      continue;
     }
     box.append(el("div",{class:"msg"+(mine?" mine":"")},
       mine?null:el("div",{class:"who",style:"display:flex;align-items:center;gap:6px"},avatarEl((S.standings.find(x=>x.user_id===m.user_id)||{}).avatar,chatName(m.user_id),20),el("span",{text:chatName(m.user_id)+(isC?" · commish":"")})),
@@ -2042,7 +2168,7 @@ function renderChat(v){
   const go=async()=>{
     const body=ta.value.trim();if(!body)return ta.focus();
     send.disabled=true;
-    const{data,error}=await sb.from("messages").insert({pool_id:S.pool.id,user_id:uid(),body}).select("id,user_id,body,created_at").single();
+    const{data,error}=await sb.from("messages").insert({pool_id:S.pool.id,user_id:uid(),body}).select("id,user_id,body,created_at,kind").single();
     send.disabled=false;
     if(error)return toast(errText(error));
     ta.value="";ta.style.height="";
@@ -2077,6 +2203,7 @@ const COMM_SECTIONS=[
   {key:"settings",icon:"⚙️",title:"Pool settings",sub:"Lives, deadline, ties, season end and more",match:["Pool settings"]},
   {key:"rules",icon:"📋",title:"Pool rules",sub:"House rules everyone sees on the Pool rules page",match:["Pool rules"]},
   {key:"schedule",icon:"📅",title:"Schedule & games",sub:"Bye weeks and refreshing games",match:["Bye weeks","Games"]},
+  {key:"hall",icon:"🏆",title:"Hall of Champions",sub:"Add winners from past seasons",match:["Hall of Champions"]},
   {key:"danger",icon:"⚠️",title:"End or delete pool",sub:"Finish the season early, or delete the pool",match:["End the pool","This pool has ended","Delete the pool"],danger:true}];
 function renderCommishTools(v){
   const po=S.pool;S.commOpen=S.commOpen||{};
@@ -2113,6 +2240,16 @@ function renderCommishTools(v){
 }
 function renderCommish(v){
   const po=S.pool;
+  {const ss=el("input",{type:"text",maxlength:"40",placeholder:po.sport==="nfl"?"e.g. 2025 season":"e.g. 2025–26 season"});
+   const wn=el("input",{type:"text",maxlength:"200",placeholder:"Winner, e.g. Zero Pucks Given (Alex)"});
+   const nt=el("input",{type:"text",maxlength:"120",placeholder:"Note (optional), e.g. Won on the last Saturday"});
+   const ab=el("button",{class:"btn",text:"Add to the Hall"});
+   ab.onclick=async()=>{ab.disabled=true;const{error}=await sb.rpc("add_champion",{p:po.id,p_season:ss.value,p_names:wn.value,p_note:nt.value});ab.disabled=false;
+     if(error)return toast(errText(error));ss.value=wn.value=nt.value="";toast("Added to the Hall of Champions")};
+   v.append(el("div",{class:"panel"},el("h3",{text:"Hall of Champions"}),
+     el("p",{class:"meta",style:"margin:0 0 12px",text:"This season’s winner is added automatically. Add winners from past seasons here."}),
+     el("label",{class:"field"},el("span",{text:"Season"}),ss),el("label",{class:"field"},el("span",{text:"Winner"}),wn),
+     el("label",{class:"field"},el("span",{text:"Note"}),nt),el("div",{class:"row"},ab,el("a",{class:"sm",href:"#hall",style:"align-self:center",text:"See the Hall ›"}))))}
   const opt=(pairs,cur)=>pairs.map(([val,label])=>el("option",{value:val,selected:String(val)===String(cur),text:label}));
   const name=el("input",{type:"text",value:po.name,maxlength:"60"});
   const lives=el("select",{},...opt([1,2,3,4,5].map(n=>[n,`${n} ${n===1?"life":"lives"}`]),po.lives));
