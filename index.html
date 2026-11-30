@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-11-30T16:20">
+<meta name="app-version" content="2026-11-30T16:40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -483,6 +483,9 @@ tr.out td{opacity:.5}
 .hallinfo small{color:#cfd8e3}
 .hallseason{align-self:flex-start;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#12263A;background:#F2C14E;padding:2px 8px;border-radius:99px}
 .hallx{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:99px;padding:2px 8px;font-size:.75rem}
+.pastrow{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}
+.pastrow input{width:20px;height:20px}
+.pastrow small{margin-left:auto;align-self:center;display:inline;margin-top:0}
 @keyframes penpulse{50%{box-shadow:0 0 2px rgba(255,40,60,.2)}}
 @media (prefers-reduced-motion:reduce){.pentag{animation:none}}
 .penwho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;color:#FFE1E1}
@@ -1091,9 +1094,12 @@ setInterval(()=>document.querySelectorAll(".hcount").forEach(e=>{e.textContent=u
 const seasonLabel=po=>{const y=+((po.start_date||"").slice(0,4))||new Date().getFullYear();return po.sport==="nfl"?`${y} season`:`${y}–${String(y+1).slice(2)} season`};
 async function renderHall(){
   const app=$("app");app.replaceChildren(el("a",{class:"back",href:"#home",text:"‹ My pools"}),el("p",{class:"meta",text:"Loading…"}));
-  const{data:ch}=await sb.from("champions").select("id,pool_id,season,names,note,created_at").order("season",{ascending:false});
+  // You only see winners of pools you've played in (now or earlier); the database enforces that.
+  const{data:ch}=await sb.from("champions").select("id,pool_id,pool_name,sport,season,names,note,created_at").order("season",{ascending:false});
   const ids=[...new Set((ch||[]).map(c=>c.pool_id))];
-  const{data:pls}=ids.length?await sb.from("pools").select("id,name,sport,commissioner_id,co_commissioners").in("id",ids):{data:[]};
+  const{data:mine}=ids.length?await sb.from("pools").select("id,commissioner_id,co_commissioners").in("id",ids):{data:[]};
+  const pls=ids.map(id=>{const c=(ch||[]).find(x=>x.pool_id===id),m=(mine||[]).find(x=>x.id===id)||{};
+    return{id,name:c.pool_name||"Pool",sport:c.sport||"nhl",commissioner_id:m.commissioner_id,co_commissioners:m.co_commissioners}});
   app.replaceChildren(el("a",{class:"back",href:"#home",text:"‹ My pools"}),
     el("div",{class:"hallhead"},el("div",{class:"hallcup",text:"🏆"}),el("div",{},el("h2",{text:"Hall of Champions"}),el("small",{class:"meta",text:"Every pool winner, season after season. Bragging rights live forever."}))));
   if(!(ch||[]).length){app.append(el("div",{class:"note",text:"No champions yet. When a pool has a winner, they’re added here automatically. Commissioners can add past winners from Commish Tools."}));return}
@@ -2267,7 +2273,17 @@ function renderCommish(v){
    v.append(el("div",{class:"panel"},el("h3",{text:"Hall of Champions"}),
      el("p",{class:"meta",style:"margin:0 0 12px",text:"This season’s winner is added automatically. Add winners from past seasons here."}),
      el("label",{class:"field"},el("span",{text:"Season"}),ss),el("label",{class:"field"},el("span",{text:"Winner"}),wn),
-     el("label",{class:"field"},el("span",{text:"Note"}),nt),el("div",{class:"row"},ab,el("a",{class:"sm",href:"#hall",style:"align-self:center",text:"See the Hall ›"}))))}
+     el("label",{class:"field"},el("span",{text:"Note"}),nt),el("div",{class:"row"},ab,el("a",{class:"sm",href:"#hall",style:"align-self:center",text:"See the Hall ›"})),
+     (()=>{const box=el("div",{class:"pastbox"},el("small",{class:"meta",text:"Loading…"}));
+       (async()=>{const{data}=await sb.rpc("hall_people",{p:po.id});const list=data||[];box.replaceChildren(
+         el("div",{class:"avhead",style:"margin-top:16px",text:"Who can see this pool’s champions"}),
+         el("small",{class:"meta",style:"display:block;margin-bottom:8px",text:"Everyone in the pool now always can. Tick anyone from your other pools who played in this one earlier."}),
+         ...list.map(x=>{const cb=el("input",{type:"checkbox",checked:x.member||x.past,disabled:x.member});cb.dataset.id=x.user_id;
+           return el("label",{class:"pastrow"},cb,el("span",{text:x.name}),x.member?el("small",{class:"meta",text:"in the pool"}):null)}),
+         (()=>{const sv=el("button",{class:"btn",style:"margin-top:8px",text:"Save"});sv.onclick=async()=>{
+           const ids=[...box.querySelectorAll("input:checked:not(:disabled)")].map(c=>c.dataset.id);
+           const{error}=await sb.rpc("set_past_members",{p:po.id,ids});toast(error?errText(error):"Saved")};return sv})())})();
+       return box})()))}
   const opt=(pairs,cur)=>pairs.map(([val,label])=>el("option",{value:val,selected:String(val)===String(cur),text:label}));
   const name=el("input",{type:"text",value:po.name,maxlength:"60"});
   const lives=el("select",{},...opt([1,2,3,4,5].map(n=>[n,`${n} ${n===1?"life":"lives"}`]),po.lives));
