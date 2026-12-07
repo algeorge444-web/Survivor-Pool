@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T18:00">
+<meta name="app-version" content="2026-12-07T13:40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1308,25 +1308,42 @@ function renderHome(){
         p.friendly?el("span",{class:"badge friendly-b",text:"🏆 Friendly"}):null,
         (S.spectating&&S.spectating.has(p.id))?el("span",{class:"badge",text:"👀 Spectating"}):p.commissioner_id===uid()?el("span",{class:"badge",text:"Commissioner"}):(p.co_commissioners||[]).includes(uid())?el("span",{class:"badge",text:"Co-commissioner"}):null)));
   }
-  const name=el("input",{type:"text",value:"NHL Survivor Pool",maxlength:"60","aria-label":"Survivor pool name"});
-  const sport=el("select",{"aria-label":"Sport"},el("option",{value:"nhl",text:"NHL Survivor Pool"}),el("option",{value:"nfl",text:"NFL Survivor Pool"}));
-  autoPoolName(sport,name);
-  const about=sportAbout(sport);
-  const btn=el("button",{class:"btn",text:"Create pool"});
-  const poolTeam=el("input",{type:"text",maxlength:"30",value:"",placeholder:"e.g. Zero Pucks Given","aria-label":"Your team name for this pool"});
-  btn.onclick=async()=>{const n=name.value.trim();if(!n)return name.focus();
-    const t=poolTeam.value.trim();if(!t){toast("Enter your team name for this pool.");return poolTeam.focus()}
+  // One place to start anything: survivor pools and fantasy leagues.
+  const KINDS={"s-nhl":["NHL Survivor Pool","nhl",false],"s-nfl":["NFL Survivor Pool","nfl",false],"f-nhl":["NHL Fantasy League","nhl",true],"f-nfl":["NFL Fantasy League","nfl",true]};
+  const kind=el("select",{"aria-label":"What to start"},
+    el("optgroup",{label:"Survivor pools"},el("option",{value:"s-nhl",text:"NHL Survivor Pool"}),el("option",{value:"s-nfl",text:"NFL Survivor Pool"})),
+    el("optgroup",{label:"Fantasy leagues (head-to-head)"},el("option",{value:"f-nhl",text:"NHL Fantasy League"}),el("option",{value:"f-nfl",text:"NFL Fantasy League"})));
+  const name=el("input",{type:"text",value:"NHL Survivor Pool",maxlength:"60","aria-label":"Name"});
+  const about=el("small",{class:"meta sportabout"});
+  const poolTeam=el("input",{type:"text",maxlength:"30",value:"",placeholder:"e.g. Zero Pucks Given","aria-label":"Your team name"});
+  const nameLbl=el("span",{text:"Pool name"}),teamLbl=el("span",{text:"Your team name"});
+  const btn=el("button",{class:"btn",text:"Create"});
+  const FX_ABOUT={nhl:"Draft a team of NHL players and play someone new every week. Points for goals, assists, saves and more. Yahoo’s standard settings, and you can change anything before the draft.",
+                  nfl:"Draft a team of NFL players and play someone new every week. Points for yards, touchdowns and catches (half-point PPR). Yahoo’s standard settings, and you can change anything before the draft."};
+  const sync=()=>{const[label,sp,fx]=KINDS[kind.value];
+    about.textContent=fx?FX_ABOUT[sp]:SPORTS[sp].about;
+    nameLbl.textContent=fx?"League name":"Pool name";btn.textContent=fx?"Create league":"Create pool";
+    if(!name.value.trim()||Object.values(KINDS).some(k=>k[0]===name.value.trim()))name.value=label};
+  kind.onchange=sync;sync();
+  btn.onclick=async()=>{const[,sp,fx]=KINDS[kind.value];const n=name.value.trim();if(!n)return name.focus();
+    const t=poolTeam.value.trim();if(!t){toast("Enter your team name.");return poolTeam.focus()}
     if(t.length<2||t.includes("@"))return toast("Team names need 2 to 30 characters, with no @.");
     btn.disabled=true;
-    const{data,error}=await sb.rpc("create_pool",{p_name:n,p_sport:sport.value,p_team:t});
+    if(fx){const{data:id,error}=await sb.rpc("fx_create_league",{p_name:n,p_sport:sp,p_team:t});btn.disabled=false;
+      if(error)return toast(errText(error));toast("League created. Invite your friends next.");location.hash=`#league/${id}/team`;return}
+    const{data,error}=await sb.rpc("create_pool",{p_name:n,p_sport:sp,p_team:t});
     if(error){toast(errText(error));btn.disabled=false;return}
     toast("Pool created. Invite your players next.");location.hash=`#pool/${data}/commish`};
-  app.append(el("div",{class:"panel",style:"margin-top:18px"},el("h3",{text:"Start a new pool"}),
-    el("p",{class:"meta",style:"margin:0 0 12px",text:"You’ll be the commissioner. You can change the rules and invite people by email."}),
-    el("label",{class:"field"},el("span",{text:"Pool"}),sport,about),
-    el("label",{class:"field"},el("span",{text:"Your team name for this pool"}),poolTeam),
-    el("label",{class:"field"},el("span",{text:"Survivor pool name"}),el("div",{class:"row"},name,btn))));
+  const code=el("input",{type:"text",maxlength:"10",placeholder:"Fantasy invite code","aria-label":"Invite code",style:"text-transform:uppercase"});
+  const jb=el("button",{class:"btn",text:"Join",onclick:()=>{if(code.value.trim())location.hash=`#fxjoin/${code.value.trim().toUpperCase()}`}});
+  const startPanel=el("div",{class:"panel",style:"margin-top:18px"},el("h3",{text:"Start something new"}),
+    el("p",{class:"meta",style:"margin:0 0 12px",text:"Pick what you want to set up. You’ll be the commissioner and can change the rules and invite people."}),
+    el("label",{class:"field"},el("span",{text:"What do you want to start?"}),kind,about),
+    el("label",{class:"field"},teamLbl,poolTeam),
+    el("label",{class:"field"},nameLbl,el("div",{class:"row"},name,btn)),
+    el("div",{class:"fxsec",style:"margin-top:16px",text:"Got a fantasy league invite code?"}),el("div",{class:"row"},code,jb));
   const fxSpot=el("div");app.append(fxSpot);fxHomeSection(fxSpot);
+  app.append(startPanel);
   app.append(el("a",{class:"poolcard hallcardlink",href:"#hall"},el("div",{style:"display:flex;align-items:center;gap:12px"},el("span",{class:"hallcup sm",text:"🏆"}),
     el("div",{},el("strong",{text:"Hall of Champions"}),el("small",{text:"Past pool winners, season after season"}))),el("span",{class:"badge",text:"Open ›"})));
   app.append(el("a",{class:"poolcard",href:"#profile"},el("div",{style:"display:flex;align-items:center;gap:12px"},avatarEl(S.avatar,S.first||S.team,44),
@@ -1760,24 +1777,10 @@ async function fxHomeSection(app){
   const{data}=await sb.rpc("fx_my_leagues");const ls=data||[];
   const box=el("div",{class:"fxhome"});
   box.append(el("h2",{style:"margin:22px 0 12px;font-size:1.6rem",text:"Fantasy leagues"}));
-  if(!ls.length)box.append(el("div",{class:"note",text:"Head-to-head fantasy hockey and football: draft a team, play someone new every week. Start one below or join with a code."}));
+  if(!ls.length){box.remove();return}
   for(const l of ls)box.append(el("a",{class:"poolcard",href:`#league/${l.id}/team`},
     el("div",{style:"min-width:0"},el("strong",{text:l.name}),el("small",{text:`${l.team_name} · ${l.teams} teams · ${l.status==="setup"?"Pre-draft":l.status}`})),
     el("div",{class:"acts",style:"justify-content:flex-end"},el("span",{class:"badge",text:`${fxLabel(l.sport)} fantasy`}),l.is_commish?el("span",{class:"badge",text:"Commissioner"}):null)));
-  const sport=el("select",{"aria-label":"Fantasy sport"},el("option",{value:"nhl",text:"NHL Fantasy League"}),el("option",{value:"nfl",text:"NFL Fantasy League"}));
-  const name=el("input",{type:"text",maxlength:"60",value:"NHL Fantasy League","aria-label":"League name"});
-  sport.onchange=()=>{if(/^(NHL|NFL) Fantasy League$/.test(name.value.trim())||!name.value.trim())name.value=`${sport.value.toUpperCase()} Fantasy League`};
-  const team=el("input",{type:"text",maxlength:"30",placeholder:"e.g. Zero Pucks Given","aria-label":"Your team name"});
-  const go=el("button",{class:"btn",text:"Create league"});
-  go.onclick=async()=>{go.disabled=true;const{data:id,error}=await sb.rpc("fx_create_league",{p_name:name.value,p_sport:sport.value,p_team:team.value});go.disabled=false;
-    if(error)return toast(errText(error));toast("League created. Invite your friends next.");location.hash=`#league/${id}/team`};
-  const code=el("input",{type:"text",maxlength:"10",placeholder:"Invite code","aria-label":"Invite code",style:"text-transform:uppercase"});
-  const jb=el("button",{class:"btn",text:"Join",onclick:()=>{if(code.value.trim())location.hash=`#fxjoin/${code.value.trim().toUpperCase()}`}});
-  box.append(el("div",{class:"panel",style:"margin-top:12px"},el("h3",{text:"Start a fantasy league"}),
-    el("p",{class:"meta",style:"margin:0 0 12px",text:"Head-to-head points with Yahoo’s standard settings. You’ll be the commissioner and can change anything before the draft."}),
-    el("label",{class:"field"},el("span",{text:"League"}),sport),el("label",{class:"field"},el("span",{text:"League name"}),name),
-    el("label",{class:"field"},el("span",{text:"Your team name"}),team),go,
-    el("div",{class:"fxsec",style:"margin-top:16px",text:"Got an invite code?"}),el("div",{class:"row"},code,jb)));
   app.append(box);
 }
 async function fxJoinScreen(code){
