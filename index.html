@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T16:30">
+<meta name="app-version" content="2026-12-07T18:00">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1263,7 +1263,8 @@ const seasonLabel=po=>{const y=+((po.start_date||"").slice(0,4))||new Date().get
 async function renderHall(){
   const app=$("app");app.replaceChildren(el("a",{class:"back",href:"#home",text:"‹ My pools"}),el("p",{class:"meta",text:"Loading…"}));
   // You only see winners of pools you've played in (now or earlier); the database enforces that.
-  const{data:ch}=await sb.from("champions").select("id,pool_id,pool_name,sport,season,names,note,created_at").order("season",{ascending:false});
+  const{data:ch}=await sb.from("champions").select("id,pool_id,league_id,pool_name,sport,season,names,note,created_at").order("season",{ascending:false});
+  for(const c of ch||[])c.pool_id=c.pool_id||c.league_id;
   const ids=[...new Set((ch||[]).map(c=>c.pool_id))];
   const{data:mine}=ids.length?await sb.from("pools").select("id,commissioner_id,co_commissioners").in("id",ids):{data:[]};
   const pls=ids.map(id=>{const c=(ch||[]).find(x=>x.pool_id===id),m=(mine||[]).find(x=>x.id===id)||{};
@@ -1580,7 +1581,7 @@ async function fxPlayerCard(p){
 /* ---------- League ---------- */
 async function fxLeagueTab(v){
   const lg=FX.league,st=lg.settings,sport=lg.sport;
-  if(!["setup","drafting"].includes(lg.status)){await fxStandingsPanel(v);fxMovesPanels(v,"league")}
+  if(!["setup","drafting"].includes(lg.status)){await fxRecapPanel(v);await fxStandingsPanel(v);fxMovesPanels(v,"league")}
   if(lg.note)v.append(el("div",{class:"fxnote"},el("b",{text:"📌 From the commissioner"}),el("div",{text:lg.note})));
   const tl=el("div",{class:"panel"},el("h3",{text:`Teams (${FX.teams.length} of ${st.teams})`}));
   FX.teams.forEach((t,i)=>{const pp=(FX.people||{})[t.user_id]||{};
@@ -1602,6 +1603,7 @@ async function fxLeagueTab(v){
     st.min_goalie_games?el("li",{text:`At least ${st.min_goalie_games} goalie games per week.`}):null,
     el("li",{text:`Trades: ${st.trades.review==="vote"?"league vote":st.trades.review==="commish"?"commissioner review":"no review"} within ${st.trades.review_days} days${st.trades.deadline?`, deadline ${st.trades.deadline}`:""}.`}),
     el("li",{text:`Playoffs: top ${st.playoffs.teams} teams${st.playoffs.consolation?", plus a consolation bracket":""}.`}))));
+  v.append(fxAlertsToggle());
   if(FX.log.length)v.append(el("div",{class:"panel"},el("h3",{text:"League history"}),el("p",{class:"meta",style:"margin:0 0 8px",text:"Every commissioner change, so everyone can see it’s fair."}),
     ...FX.log.slice(0,20).map(x=>el("div",{class:"fxlog"},el("b",{text:x.action}),el("span",{text:` ${x.detail||""}`}),el("small",{text:new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})})))));
 }
@@ -1626,9 +1628,12 @@ function fxCommishTab(v){
   const nm=el("input",{type:"text",maxlength:"60",value:lg.name});
   const note=el("textarea",{class:"rules",maxlength:"1000",placeholder:"e.g. Draft is Sunday at 8pm. $20 dues by e-transfer."});note.value=lg.note||"";
   const tcount=el("select",{disabled:started&&!FX.owner},...[4,6,8,10,12,14,16].map(n=>el("option",{value:n,selected:st.teams===n,text:`${n} teams`})));
-  const b1=el("button",{class:"btn",text:"Save",onclick:()=>save({teams:+tcount.value},{name:nm.value,note:note.value})});
+  const keep=el("select",{disabled:started&&!FX.owner},...[0,1,2,3,4,5].map(n=>el("option",{value:n,selected:(st.keepers||0)===n,text:n?`Keep ${n} player${n>1?"s":""} into next season`:"No keepers"})));
+  const b1=el("button",{class:"btn",text:"Save",onclick:()=>save({teams:+tcount.value,keepers:+keep.value},{name:nm.value,note:note.value})});
   v.append(sec("league","🏟️","League","Name, size, note to everyone",[
     el("label",{class:"field"},el("span",{text:"League name"}),nm),el("label",{class:"field"},el("span",{text:"Number of teams"}),tcount),
+    el("label",{class:"field"},el("span",{text:"Keepers"}),keep),
+    lg.status==="done"?el("button",{class:"btn",style:"margin-bottom:10px",text:"🔄 Renew this league for next season",onclick:async()=>{const{data:id,error}=await sb.rpc("fx_renew_league",{l:lg.id});if(error)return toast(errText(error));toast("New season created with the same teams and their keepers");location.hash=`#league/${id}/team`}}):null,
     el("label",{class:"field"},el("span",{text:"Commissioner’s note (shows on the League tab)"}),note),b1,
     el("p",{class:"meta",text:`Invite code: ${lg.invite_code} · Link: ${location.origin}${location.pathname}#fxjoin/${lg.invite_code}`})]));
 
@@ -1720,6 +1725,35 @@ function fxOwnerRoster(t){
         res.append(el("div",{class:"fxrow"},posChip(p.pos),el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:p.name}),el("div",{class:"fxmeta",text:p.team})),el("button",{class:"sm",text:"Add",onclick:()=>redo({p_add:p.id,p_drop:null},`${p.name} added`)})))};
     body.append(el("div",{class:"field",style:"margin-top:10px"},q),res);
   });
+}
+function fxKeepersPanel(me){
+  const max=FX.league.settings.keepers,pick=new Set(me.keepers||[]);
+  const box=el("div",{class:"panel"},el("h3",{text:`🔒 Keepers for next season (up to ${max})`}),el("p",{class:"meta",style:"margin:0 0 8px",text:"These players stay on your team when the commissioner renews the league."}));
+  const draw=()=>{box.querySelectorAll(".fxrow,.btn").forEach(n=>n.remove());
+    for(const r of FX.rosters.filter(r=>r.team_id===me.id)){const p=FX.players.by[r.player_id];if(!p)continue;const on=pick.has(p.id);
+      box.append(el("div",{class:"fxrow"+(on?" picked":""),onclick:()=>{if(on)pick.delete(p.id);else if(pick.size<max)pick.add(p.id);else return toast(`You can keep up to ${max}`);draw()}},
+        el("span",{class:"trchk",text:on?"✓":""}),posChip(p.pos),el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:p.name}),el("div",{class:"fxmeta",text:`${p.team} · ${fmt1(fxFpg(p))}/g`}))))}
+    box.append(el("button",{class:"btn",text:"Save keepers",onclick:async()=>{const{error}=await sb.rpc("fx_set_keepers",{l:FX.league.id,ids:[...pick]});if(error)return toast(errText(error));me.keepers=[...pick];toast("Keepers saved")}}))};
+  draw();return box;
+}
+async function fxRecapPanel(v){
+  const{data}=await sb.from("fx_recaps").select("*").eq("league_id",FX.league.id).order("week",{ascending:false}).limit(1);const r=(data||[])[0];if(!r)return;const b=r.body;
+  v.append(el("div",{class:"recapmsg"},el("div",{class:"rchead"},el("span",{text:"📣"}),el("b",{text:`Week ${r.week} recap`})),
+    b.top?el("div",{class:"rcline",text:`🏆 Top score: ${b.top.team} with ${fmt1(+b.top.pts)}`}):null,
+    b.blowout?el("div",{class:"rcline",text:`💥 Biggest win: ${b.blowout.winner} over ${b.blowout.loser} by ${fmt1(+b.blowout.margin)}`}):null,
+    b.closest?el("div",{class:"rcline",text:`😬 Closest: ${b.closest.winner} edged ${b.closest.loser} by ${fmt1(+b.closest.margin)}`}):null,
+    b.star?el("div",{class:"rcline",text:`⭐ Player of the week: ${b.star.player} (${b.star.team}) · ${fmt1(+b.star.pts)} pts`}):null,
+    b.pickup?el("div",{class:"rcline",text:`🛒 Best pickup: ${b.pickup.player} (${b.pickup.team}) · ${fmt1(+b.pickup.pts)} pts`}):null));
+}
+function fxAlertsToggle(){
+  const cb=el("input",{type:"checkbox"});
+  sb.from("profiles").select("fx_push").eq("id",uid()).maybeSingle().then(({data})=>{cb.checked=!data||data.fx_push!==false});
+  cb.onchange=async()=>{const{error}=await sb.from("profiles").update({fx_push:cb.checked}).eq("id",uid());if(error)return toast(errText(error));
+    if(cb.checked&&typeof enablePush==="function"&&typeof pushSupported==="function"&&pushSupported())try{await enablePush()}catch{}
+    toast(cb.checked?"Fantasy alerts on":"Fantasy alerts off")};
+  return el("div",{class:"panel"},el("h3",{text:"🔔 Phone alerts"}),el("label",{class:"check",style:"align-items:flex-start"},cb,
+    el("span",{text:"Injuries to your players, goals by your starters, trade offers and results, waiver claims, your draft pick, and the weekly recap."})),
+    el("p",{class:"meta",style:"margin:6px 0 0",text:"Phone alerts also need to be turned on for this device in your Profile."}));
 }
 /* ---------- Home: your fantasy leagues ---------- */
 async function fxHomeSection(app){
@@ -2071,6 +2105,10 @@ async function fxLineupTab(v){
   v.append(el("div",{class:"fxhero"},el("div",{class:"fxhero-top"},el("span",{class:"fxbadge",text:`Week ${FX.curWeek}`}),el("span",{text:fxTeamRecord(me.id)})),
     el("div",{class:"fxhero-big",text:me.name}),el("div",{class:"fxhero-sub",text:`${playingToday} of your players have a game today · lineups lock at each game’s start`})));
   const sel=FX.sel;
+  if(lg.sport==="nhl"&&fxSeasonOn())v.append(el("button",{class:"btn wide",style:"margin-bottom:12px",text:"⚡ Start active players",onclick:async e=>{e.target.disabled=true;
+    const{data:n,error}=await sb.rpc("fx_start_active",{l:lg.id});e.target.disabled=false;if(error)return toast(errText(error));
+    toast(n?`Moved ${n} player${n===1?"":"s"}: everyone playing today is in your lineup`:"Your lineup already has everyone who plays today");await fxLoad(lg.id);fxRender("team")}}));
+  if(lg.status==="done"&&(lg.settings.keepers||0)>0)v.append(fxKeepersPanel(me));
   const box=el("div",{class:"panel"},el("h3",{text:"Today’s lineup"}),el("p",{class:"meta",style:"margin:0 0 8px",text:sel?"Now tap the spot or player to swap with.":"Tap a player, then tap where you want him. Locked players (🔒) have already started."}));
   const rows=[];
   for(const s of FX_SLOTS[fxSport()]){const inS=mine.filter(x=>x.r.slot===s);const n=s==="BN"||s==="IR"?Math.max(inS.length,s==="IR"?(ro.IR||0):0):(ro[s]||0);
