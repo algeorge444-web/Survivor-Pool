@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T10:50">
+<meta name="app-version" content="2026-12-07T11:05">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1205,6 +1205,7 @@ async function loadPool(id,quiet){
   S.gamesIdx=at(sel.g)>=0?at(sel.g):null;
   void sameWeek;
   S.loadedPool=id;S.loadedAt=Date.now();
+  S.locks=isC?((await sb.rpc("pool_locks",{p:id})).data||{}):{};
   S.spectator=!isC&&!S.standings.some(r=>r.user_id===uid());
   if(!S.spectator)startChat(id);
 }
@@ -2307,10 +2308,9 @@ function renderCommish(v){
     ?[["first","Before the first game of the week"],["sunday_first","Before the first Sunday game"],["sunday_11am","Sunday at 11:00 a.m. Eastern"],["sunday_1pm","Sunday at 1:00 p.m. Eastern"],["friday_10pm","Friday at 10:00 p.m. Eastern"],["game","When each player’s picked game starts"]]
     :[["game","When each player’s picked game starts"],["first","At the first puck drop of the day"],["friday_10pm","Friday at 10:00 p.m. Eastern (night before)"]];
   const lock=el("select",{},...opt(lockChoices,po.lock_mode));
-  // Once the season starts, only the app owner can change the pick deadline.
-  const lockNote=el("small",{class:"meta",style:"display:none;margin-top:4px"});
-  sb.rpc("pool_locks",{p:po.id}).then(({data})=>{if(data&&data.deadline){lock.disabled=true;lockNote.style.display="block";
-    lockNote.textContent="🔒 Locked: the pick deadline can’t change once the season has started, so it stays fair for everyone."}});
+  // Once the season starts, only the app owner can change the rules that decide who wins.
+  const L=S.locks||{};
+  const lockNote=el("div",{class:"note",style:L.rules?"margin:0 0 12px":"display:none",text:"🔒 The season has started, so the pick deadline, lives, team reuse, tie rule, missed-pick rule and all-out rule are locked to keep it fair for everyone."});
   const missed=el("input",{type:"checkbox",checked:po.missed_pick_strike});
   const revive=el("input",{type:"checkbox",checked:po.revive_if_all_out!==false});
   const friendly=el("input",{type:"checkbox",checked:!!po.friendly});
@@ -2322,11 +2322,12 @@ function renderCommish(v){
   save.onclick=async()=>{save.disabled=true;
     const{error}=await sb.from("pools").update({name:name.value.trim()||po.name,lives:+lives.value,max_picks_per_team:+reuse.value,lock_mode:lock.value,reveal_picks:"start",missed_pick_strike:missed.checked,revive_if_all_out:revive.checked,friendly:friendly.checked,postponed_rule:postponed.value,end_date:endDate.value||null,tiebreaker:tiebreak.value,tie_rule:tie.value}).eq("id",po.id);
     save.disabled=false;if(error)return toast(errText(error));toast("Settings saved");refresh()};
-  v.append(el("div",{class:"panel"},el("h3",{text:"Pool settings"}),
+  if(L.rules)for(const x of [lock,lives,reuse,tie,missed,revive])x.disabled=true;
+  v.append(el("div",{class:"panel"},el("h3",{text:"Pool settings"}),lockNote,
     el("label",{class:"field"},el("span",{text:"Survivor pool name"}),name),
     el("label",{class:"field"},el("span",{text:"Lives per player"}),lives),
     el("label",{class:"field"},el("span",{text:"Each team can be picked"}),reuse),
-    el("label",{class:"field"},el("span",{text:"Pick deadline"}),lock,lockNote),
+    el("label",{class:"field"},el("span",{text:"Pick deadline"}),lock),
     el("p",{class:"meta",style:"margin:-4px 0 14px",text:"Everyone’s picks are revealed once the pick deadline passes."}),
     el("label",{class:"field"},el("span",{text:"If a picked game is postponed or cancelled"}),postponed),
     po.sport==="nfl"?el("label",{class:"field"},el("span",{text:"If a picked game ends in a tie"}),tie):null,
@@ -2475,6 +2476,7 @@ function renderCommish(v){
     const add=el("button",{class:"sm",text:"Add strike",onclick:()=>adjust(1)});
     const back=el("button",{class:"sm",text:"Give strike back",onclick:()=>adjust(-1)});
     back.disabled=r.strikes<=0;
+    if((S.locks||{}).strikes){add.disabled=back.disabled=true;add.title=back.title="Only the app owner can change strikes by hand"}
     const acts=el("div",{class:"acts"},add,back);
     const rOwner=r.user_id===po.commissioner_id,rCo=isCoOf(po,r.user_id);
     if(isOwner()&&r.user_id!==uid()){
