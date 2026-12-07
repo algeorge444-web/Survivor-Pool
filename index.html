@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T13:30">
+<meta name="app-version" content="2026-12-07T15:20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -577,6 +577,47 @@ tr.out td{opacity:.5}
 .drcell b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
 .drcell small{color:var(--muted);font-size:.68rem}
 .btn.ghost{background:rgba(255,255,255,.15)!important;color:#fff!important}
+.mutop{background:linear-gradient(180deg,#12263A,#1b3a5c);color:#fff;padding:12px 12px 14px;border-radius:16px;margin-bottom:8px}
+.mulg{font-size:.78rem;color:#9fb3c8;text-align:center;letter-spacing:.08em;text-transform:uppercase}
+.musb{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;margin-top:8px}
+.mutm{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+.mutn{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1.05rem;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mutr{font-size:.72rem;color:#9fb3c8}
+.mubig{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:2.4rem;line-height:1}
+.mubig.lead{color:#F2C14E}
+.muvs{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;color:#9fb3c8;margin-top:44px}
+.mubar{height:8px;border-radius:99px;background:#33506f;margin-top:12px;overflow:hidden}
+.mubar i{display:block;height:100%;background:#F2C14E}
+.legend{display:flex;justify-content:center;gap:14px;font-size:.72rem;color:var(--muted);margin:4px 0 8px}
+.legend b{color:var(--ink)}
+.mucard{background:var(--surface,#fff);border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(18,38,58,.08);margin-bottom:12px}
+.murow{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.murow.bench{background:#fafbfc}
+.mup{display:flex;gap:6px;align-items:center;padding:8px 6px;min-width:0;cursor:pointer}
+.mup.r{flex-direction:row-reverse;text-align:right}
+.mup.w{background:#e8f6ee}
+.mup .fxnm{font-size:.84rem}
+.mup .fxmeta{font-size:.7rem}
+.mugm{font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mugm.live{color:#B3161E;font-weight:700}
+.mupts{flex:none;text-align:center;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:1.25rem;line-height:1}
+.mup.w .mupts{color:#1c7a45}
+.mupts.bn{color:var(--muted)}
+.mupts .avg{display:block;font-family:inherit;font-size:.62rem;color:var(--muted);font-weight:600;margin-top:2px}
+.mupos{display:grid;place-items:center;background:#f6f8fa}
+.mupos .fxpos{min-width:28px;font-size:.72rem;padding:2px 4px}
+.mutot{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);background:#f6f8fa;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:1.25rem}
+.mutot div{padding:10px 12px}.mutot .r{text-align:right}.mutot .c{display:grid;place-items:center;font-size:.72rem;color:var(--muted);padding:0}
+.fxrow.lu.sel{background:#FFF7E0;outline:2px solid #F2C14E;border-radius:8px}
+.fxrow.lu.locked{background:#f6f8fa}
+.fxstand .sth,.fxstand .str{display:grid;grid-template-columns:24px minmax(0,1fr) 54px 50px 50px 38px;gap:4px;align-items:center;padding:8px 4px;font-size:.86rem}
+.fxstand .sth{background:#12263A;color:#fff;border-radius:8px;font-weight:700;font-size:.75rem}
+.fxstand .str{border-bottom:1px solid var(--line)}
+.fxstand .str b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxstand .str.me{background:#e8f6ee;border-radius:8px}
+.fxstand .str.cut{border-bottom:2px dashed #12263A}
+.fxstand span:nth-child(n+3){text-align:right}
+.btn.ghostdark{display:inline-block;background:#eef2f6!important;color:#12263A!important;text-decoration:none}
 @keyframes penpulse{50%{box-shadow:0 0 2px rgba(255,40,60,.2)}}
 @media (prefers-reduced-motion:reduce){.pentag{animation:none}}
 .penwho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;color:#FFE1E1}
@@ -1400,7 +1441,7 @@ function fxHeader(tab){
   row.append(el("a",{class:"acct acctlink",href:"#profile","aria-label":"My profile"},avatarEl(myAvatar(),nm,38),el("div",{class:"acctname",text:nm}),el("div",{class:"acctsub",text:"Profile"})));
   h.append(row);
   const tabs=lg.status==="setup"||lg.status==="drafting"?[["team","My Team"],["draft",lg.status==="drafting"?"🔴 Draft":"Draft"],["players","Players"],["league","League"]]
-    :[["team","My Team"],["matchup","Matchup"],["players","Players"],["league","League"],["draft","Draft results"]];
+    :[["team","My Team"],["matchup","Matchup"],["players","Players"],["league","League"]];
   if(fxIsCommish())tabs.push(["commish","Commish Tools"]);
   const nav=el("nav",{});for(const[k,l]of tabs)nav.append(el("a",{href:`#league/${lg.id}/${k}`,text:l,"aria-current":tab===k?"page":null}));
   h.append(nav);
@@ -1433,6 +1474,7 @@ function fxStatusCard(v){
   v.append(card);
 }
 function fxTeamTab(v){
+  if(!["setup","drafting"].includes(FX.league.status))return fxLineupTab(v);
   const me=fxMyTeam();
   fxStatusCard(v);
   if(!me){v.append(el("div",{class:"note",text:"You’re running this league but don’t have a team in it."}));return}
@@ -1456,12 +1498,6 @@ function fxTeamTab(v){
     }
   }
   box.append(list);v.append(box);
-}
-
-/* ---------- Matchup (scoring comes in the next stage) ---------- */
-function fxMatchupTab(v){
-  fxStatusCard(v);
-  v.append(el("div",{class:"note",text:"Weekly matchups start after the draft. You’ll see you vs. your opponent here, scored live, player by player."}));
 }
 
 /* ---------- Players ---------- */
@@ -1523,8 +1559,9 @@ async function fxPlayerCard(p){
 }
 
 /* ---------- League ---------- */
-function fxLeagueTab(v){
+async function fxLeagueTab(v){
   const lg=FX.league,st=lg.settings,sport=lg.sport;
+  if(!["setup","drafting"].includes(lg.status))await fxStandingsPanel(v);
   if(lg.note)v.append(el("div",{class:"fxnote"},el("b",{text:"📌 From the commissioner"}),el("div",{text:lg.note})));
   const tl=el("div",{class:"panel"},el("h3",{text:`Teams (${FX.teams.length} of ${st.teams})`}));
   FX.teams.forEach((t,i)=>{const pp=(FX.people||{})[t.user_id]||{};
@@ -1863,6 +1900,180 @@ function fxMockRoom(v){
     body.append(el("div",{class:"fxrow"+(fits?"":" nofit")},el("span",{class:"fxrank",text:String(i+1)}),posChip(p.pos),fxHead(p,30),
       el("div",{class:"fxinfo"},el("div",{class:"fxnm"},p.name,fxStatus(p)),el("div",{class:"fxmeta",text:`${p.team} · ${fmt1(fp)} pts`})),
       doneM?null:el("button",{class:"btn drgo",text:"Draft",disabled:!fits,onclick:()=>{m.picks.push({pick_no:m.pick,team_id:myId,player_id:p.id});m.pick++;fxMockRoom(v)}})))});
+}
+
+/* ---------- Season: weeks, matchups, lineups, live scoring ---------- */
+const etToday=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+async function fxSeasonLoad(){
+  const lg=FX.league;
+  const[{data:wk},{data:mu},{data:sd}]=await Promise.all([
+    sb.from("fx_weeks").select("*").eq("league_id",lg.id).order("week"),
+    sb.from("fx_matchups").select("*").eq("league_id",lg.id).order("week"),
+    sb.rpc("fx_standings",{l:lg.id})]);
+  FX.weeks=wk||[];FX.matchups=mu||[];FX.standings=sd||[];
+  const t=etToday();
+  FX.curWeek=(FX.weeks.find(w=>w.start_date<=t&&w.end_date>=t)||FX.weeks.find(w=>w.start_date>t)||FX.weeks[FX.weeks.length-1]||{}).week||1;
+  if(FX.viewWeek==null)FX.viewWeek=FX.curWeek;
+}
+// Games, lineup snapshots and stats for a set of teams over a date range.
+async function fxScoreData(teamIds,d1,d2){
+  const lg=FX.league,today=etToday();
+  const roster=FX.rosters.filter(r=>teamIds.includes(r.team_id));
+  const nhlTeams=[...new Set(roster.map(r=>(FX.players.by[r.player_id]||{}).team).filter(Boolean))];
+  const[{data:snaps},{data:games}]=await Promise.all([
+    sb.from("fx_lineup_snap").select("*").eq("league_id",lg.id).in("team_id",teamIds).gte("game_date",d1).lte("game_date",d2),
+    sb.from("fx_games").select("*").eq("sport",lg.sport).gte("game_date",d1<today?d1:today).lte("game_date",d2>today?d2:today)]);
+  const pids=[...new Set([...(snaps||[]).map(s=>s.player_id),...roster.map(r=>r.player_id)])];
+  const gids=[...new Set((games||[]).map(g=>g.id))];
+  let stats=[];
+  if(pids.length&&gids.length){const{data}=await sb.from("fx_game_stats").select("game_id,player_id,stats").eq("sport",lg.sport).in("game_id",gids).in("player_id",pids);stats=data||[]}
+  return{snaps:snaps||[],games:games||[],stats,today};
+}
+function fxPlayerWeek(pid,teamId,data){
+  const sc=FX.league.settings.scoring;let act=0,bench=0,gp=0;
+  for(const s of data.snaps.filter(s=>s.player_id===pid&&s.team_id===teamId)){
+    const st=data.stats.find(x=>x.game_id===s.game_id&&x.player_id===pid);if(!st)continue;
+    const p=fxPts(st.stats,sc);if(s.slot==="BN"||s.slot==="IR")bench+=p;else{act+=p;gp++}}
+  return{act:Math.round(act*10)/10,bench:Math.round(bench*10)/10,gp};
+}
+function fxTodayGame(p,data){
+  const g=data.games.find(g=>g.game_date===data.today&&(g.away===p.team||g.home===p.team));if(!g)return null;
+  const home=g.home===p.team,opp=home?g.away:g.home;
+  if(g.state==="FUT")return{txt:`${home?"vs":"@"} ${opp} ${new Date(g.start_time).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`,state:"FUT",g};
+  const us=home?g.home_score:g.away_score,them=home?g.away_score:g.home_score;
+  if(g.state==="LIVE")return{txt:`LIVE ${us}-${them} ${home?"vs":"@"} ${opp}`,state:"LIVE",g};
+  return{txt:`${us>them?"W":"L"} ${us}-${them} ${home?"vs":"@"} ${opp}`,state:"FINAL",g};
+}
+const fxSlotOrder=s=>FX_SLOTS[fxSport()].indexOf(s);
+function fxTeamRecord(id){const r=(FX.standings||[]).find(x=>x.team_id===id);return r?`${r.w}-${r.lo}${r.t?"-"+r.t:""}`:"0-0"}
+
+/* ----- Matchup ----- */
+async function fxMatchupTab(v){
+  const lg=FX.league;
+  if(lg.status==="setup"||lg.status==="drafting"){fxStatusCard(v);v.append(el("div",{class:"note",text:"Weekly matchups start after the draft. You’ll see you vs. your opponent here, scored live, player by player."}));return}
+  v.replaceChildren(el("p",{class:"meta",text:"Loading matchup…"}));
+  await fxSeasonLoad();
+  const me=fxMyTeam(),w=FX.weeks.find(x=>x.week===FX.viewWeek)||FX.weeks[0];
+  if(!w){v.replaceChildren(el("div",{class:"note",text:"The schedule isn’t ready yet."}));return}
+  const ms=FX.matchups.filter(m=>m.week===w.week);
+  const m=FX.viewMatch?ms.find(x=>x.id===FX.viewMatch):(me&&ms.find(x=>x.team_a===me.id||x.team_b===me.id))||ms[0];
+  v.replaceChildren();
+  // week picker
+  const prev=el("button",{text:"‹",disabled:w.week<=1,onclick:()=>{FX.viewWeek=w.week-1;FX.viewMatch=null;fxRender("matchup")}});
+  const next=el("button",{text:"›",disabled:w.week>=FX.weeks.length,onclick:()=>{FX.viewWeek=w.week+1;FX.viewMatch=null;fxRender("matchup")}});
+  const fd=d=>new Date(d+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"});
+  v.append(el("div",{class:"weekbar"},prev,el("h2",{text:`${w.kind==="playoff"?"Playoffs · ":""}Week ${w.week} · ${fd(w.start_date)}–${fd(w.end_date)}`}),next));
+  if(!m){v.append(el("div",{class:"note",text:"No matchups this week."}));return}
+  let a=m.team_a,b=m.team_b;if(me&&b===me.id)[a,b]=[b,a];
+  const data=await fxScoreData([a,b].filter(Boolean),w.start_date,w.end_date);
+  const side=id=>{if(!id)return null;const rows=FX.rosters.filter(r=>r.team_id===id).map(r=>({r,p:FX.players.by[r.player_id]})).filter(x=>x.p);
+    // players who scored this week but are no longer on the roster still count
+    const tot=rows.reduce((s,x)=>s+fxPlayerWeek(x.p.id,id,data).act,0)+data.snaps.filter(s=>s.team_id===id&&!rows.some(x=>x.p.id===s.player_id)).reduce((s,sn)=>{const st=data.stats.find(x=>x.game_id===sn.game_id&&x.player_id===sn.player_id);return s+(st&&!["BN","IR"].includes(sn.slot)?fxPts(st.stats,lg.settings.scoring):0)},0);
+    const left=rows.filter(x=>!["BN","IR"].includes(x.r.slot)).reduce((s,x)=>s+data.games.filter(g=>g.game_date>=data.today&&g.game_date<=w.end_date&&(g.away===x.p.team||g.home===x.p.team)&&g.state!=="FINAL").length,0);
+    return{id,rows,tot:Math.round(tot*10)/10,left}};
+  const A=side(a),B=side(b);
+  const tA=FX.teams.find(t=>t.id===a)||{},tB=FX.teams.find(t=>t.id===b)||{};
+  const pp=t=>(FX.people||{})[t.user_id]||{};
+  const lead=B&&A.tot!==B.tot?(A.tot>B.tot?"a":"b"):null;
+  const share=B?(A.tot+B.tot>0?Math.round(A.tot/(A.tot+B.tot)*100):50):100;
+  const status=m.final?"Final":w.start_date>data.today?"Upcoming":"Live";
+  v.append(el("div",{class:"mutop"},el("div",{class:"mulg",text:`${status}${m.bracket?" · "+({QF:"Quarterfinal",SF:"Semifinal",F:"Championship",R1:"Round 1",BYE:"Bye"}[m.bracket]||m.bracket):""}`}),
+    el("div",{class:"musb"},
+      el("div",{class:"mutm"},avatarEl(pp(tA).avatar_url||pp(tA).avatar,tA.name,46),el("div",{class:"mutn",text:tA.name}),el("div",{class:"mutr",text:`${pp(tA).first_name||""} · ${fxTeamRecord(a)}`}),el("div",{class:"mubig"+(lead==="a"?" lead":""),text:fmt1(A.tot)}),el("div",{class:"mutr",text:`${A.left} games left`})),
+      el("div",{class:"muvs",text:"VS"}),
+      B?el("div",{class:"mutm"},avatarEl(pp(tB).avatar_url||pp(tB).avatar,tB.name,46),el("div",{class:"mutn",text:tB.name}),el("div",{class:"mutr",text:`${pp(tB).first_name||""} · ${fxTeamRecord(b)}`}),el("div",{class:"mubig"+(lead==="b"?" lead":""),text:fmt1(B.tot)}),el("div",{class:"mutr",text:`${B.left} games left`}))
+       :el("div",{class:"mutm"},el("div",{class:"mutn",text:"Bye week"}),el("div",{class:"mutr",text:"No opponent this week"}))),
+    B?el("div",{class:"mubar"},el("i",{style:`width:${share}%`})):null));
+  v.append(el("div",{class:"legend"},el("span",{},el("b",{text:"Big number"})," = points this week"),el("span",{},el("b",{text:"avg"})," = season avg per game")));
+  // Rows by slot
+  const card=el("div",{class:"mucard"});
+  const slotsOf=S=>{const out=[];if(!S)return out;const ro=lg.settings.roster;
+    for(const s of FX_SLOTS[fxSport()]){const inS=S.rows.filter(x=>x.r.slot===s);const n=s==="BN"||s==="IR"?inS.length:(ro[s]||0);for(let i=0;i<n;i++)out.push([s,inS[i]||null])}return out};
+  const la=slotsOf(A),lb=slotsOf(B);
+  const keys=[];const seen={};
+  for(const[s]of [...la,...lb]){seen[s]=(seen[s]||0)+1}
+  const rowsBy=s=>[la.filter(x=>x[0]===s),lb.filter(x=>x[0]===s)];
+  const sc=lg.settings.scoring;
+  const cell=(x,id,right)=>{if(!x||!x[1])return el("div",{class:"mup"+(right?" r":"")},el("div",{class:"fxinfo"},el("div",{class:"fxnm",style:"color:var(--muted)",text:"Empty"})));
+    const p=x[1].p,wk=fxPlayerWeek(p.id,id,data),tg=fxTodayGame(p,data),bench=["BN","IR"].includes(x[0]);
+    const avg=p.season&&p.season.gp?fxPts(p.season,sc)/p.season.gp:0;
+    return el("div",{class:"mup"+(right?" r":""),onclick:()=>fxPlayerCard(p)},fxHead(p,28),
+      el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:p.name.replace(/^(\S)\S*\s/,"$1. ")}),el("div",{class:"fxmeta"},fxStatus(p),` ${p.team}`),
+        el("div",{class:"mugm"+(tg&&tg.state==="LIVE"?" live":""),text:tg?tg.txt:"No game today"})),
+      el("div",{class:"mupts"+(bench?" bn":"")},fmt1(bench?wk.bench:wk.act),el("span",{class:"avg",text:`avg ${fmt1(avg)}`})))};
+  for(const s of FX_SLOTS[fxSport()]){const[xa,xb]=rowsBy(s);const n=Math.max(xa.length,xb.length);
+    for(let i=0;i<n;i++){const ra=xa[i],rb=xb[i];
+      const pa=ra&&ra[1]?(["BN","IR"].includes(s)?-1:fxPlayerWeek(ra[1].p.id,a,data).act):-1,pb=rb&&rb[1]?(["BN","IR"].includes(s)?-1:fxPlayerWeek(rb[1].p.id,b,data).act):-1;
+      const ca=cell(ra,a,false),cb=B?cell(rb,b,true):el("div",{class:"mup r"});
+      if(!["BN","IR"].includes(s)&&(pa>0||pb>0)&&pa!==pb){(pa>pb?ca:cb).classList.add("w")}
+      card.append(el("div",{class:"murow"+(["BN","IR"].includes(s)?" bench":"")},ca,el("div",{class:"mupos"},posChip(s)),cb))}}
+  card.append(el("div",{class:"mutot"},el("div",{text:fmt1(A.tot)}),el("div",{class:"c",text:"TOTAL"}),el("div",{class:"r",text:B?fmt1(B.tot):""})));
+  v.append(card);
+  // Other matchups this week
+  if(ms.length>1)v.append(el("div",{class:"panel"},el("h3",{text:"Other matchups"}),...ms.filter(x=>x.id!==m.id).map(x=>el("div",{class:"fxrow",onclick:()=>{FX.viewMatch=x.id;fxRender("matchup")}},
+    el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:`${fxTeamName(x.team_a)} vs ${x.team_b?fxTeamName(x.team_b):"Bye"}`}),el("div",{class:"fxmeta",text:x.final?"Final":"Tap to watch"})),
+    el("div",{class:"fxpts",text:`${fmt1(+x.pts_a)} – ${fmt1(+x.pts_b)}`})))));
+  FX.viewMatch=null;
+  fxLiveRefresh("matchup",data);
+}
+function fxLiveRefresh(tab,data){
+  clearTimeout(FX.liveT);
+  if(!data.games.some(g=>g.state==="LIVE"||(g.state==="FUT"&&new Date(g.start_time)<Date.now()+3600e3)))return;
+  FX.liveT=setTimeout(async()=>{const r=parseRoute();if(r.view==="league"&&r.tab===tab&&document.visibilityState==="visible"){const y=scrollY;await fxLoad(FX.league.id);fxRender(tab);setTimeout(()=>scrollTo(0,y),400)}},30000);
+}
+
+/* ----- My Team: lineup ----- */
+async function fxLineupTab(v){
+  const lg=FX.league,me=fxMyTeam();
+  if(!me){v.append(el("div",{class:"note",text:"You don’t have a team in this league."}));return}
+  await fxSeasonLoad();
+  const w=FX.weeks.find(x=>x.week===FX.curWeek)||{start_date:etToday(),end_date:etToday()};
+  const data=await fxScoreData([me.id],w.start_date,w.end_date);
+  const sc=lg.settings.scoring;
+  const mine=FX.rosters.filter(r=>r.team_id===me.id).map(r=>({r,p:FX.players.by[r.player_id]})).filter(x=>x.p);
+  const started=x=>{const tg=fxTodayGame(x.p,data);return tg&&(tg.state!=="FUT"||new Date(tg.g.start_time)<=Date.now())};
+  const ro=lg.settings.roster;
+  const playingToday=mine.filter(x=>fxTodayGame(x.p,data)).length;
+  v.append(el("div",{class:"fxhero"},el("div",{class:"fxhero-top"},el("span",{class:"fxbadge",text:`Week ${FX.curWeek}`}),el("span",{text:fxTeamRecord(me.id)})),
+    el("div",{class:"fxhero-big",text:me.name}),el("div",{class:"fxhero-sub",text:`${playingToday} of your players have a game today · lineups lock at each game’s start`})));
+  const sel=FX.sel;
+  const box=el("div",{class:"panel"},el("h3",{text:"Today’s lineup"}),el("p",{class:"meta",style:"margin:0 0 8px",text:sel?"Now tap the spot or player to swap with.":"Tap a player, then tap where you want him. Locked players (🔒) have already started."}));
+  const rows=[];
+  for(const s of FX_SLOTS[fxSport()]){const inS=mine.filter(x=>x.r.slot===s);const n=s==="BN"||s==="IR"?Math.max(inS.length,s==="IR"?(ro.IR||0):0):(ro[s]||0);
+    for(let i=0;i<n;i++)rows.push([s,inS[i]||null])}
+  for(const[s,x]of rows){
+    const lock=x&&started(x),tg=x&&fxTodayGame(x.p,data),wk=x?fxPlayerWeek(x.p.id,me.id,data):null;
+    const isSel=sel&&x&&sel===x.p.id;
+    const row=el("div",{class:"fxrow lu"+(isSel?" sel":"")+(x?"":" empty")+(lock?" locked":"")},posChip(s),
+      x?fxHead(x.p,32):el("span",{class:"fxhs ph",style:"width:32px;height:32px"}),
+      el("div",{class:"fxinfo"},el("div",{class:"fxnm"},x?x.p.name:"Empty",x?fxStatus(x.p):null,lock?" 🔒":""),
+        el("div",{class:"fxmeta",text:x?`${x.p.team} · ${x.p.pos} · ${tg?tg.txt:"no game today"}`:s==="IR"?"Injured reserve":""})),
+      x?el("div",{class:"fxpts"},fmt1(["BN","IR"].includes(s)?wk.bench:wk.act),el("small",{text:"this week"})):null);
+    row.onclick=async()=>{
+      if(!FX.sel){if(!x)return;if(lock)return toast(`${x.p.name} is locked: his game has started`);FX.sel=x.p.id;fxRender("team");return}
+      const a=FX.sel;FX.sel=null;
+      if(x&&x.p.id===a){fxRender("team");return}
+      const{error}=x?await sb.rpc("fx_swap",{l:lg.id,p1:a,p2:x.p.id}):await sb.rpc("fx_move",{l:lg.id,p_player:a,p_slot:s});
+      if(error)toast(errText(error));await fxLoad(lg.id);fxRender("team")};
+    box.append(row);
+  }
+  if(sel)box.append(el("button",{class:"sm",text:"Cancel",onclick:()=>{FX.sel=null;fxRender("team")}}));
+  v.append(box);
+  fxLiveRefresh("team",data);
+}
+
+/* ----- Standings + schedule (League tab, after the draft) ----- */
+async function fxStandingsPanel(v){
+  await fxSeasonLoad();
+  const pt=FX.league.settings.playoffs.teams,me=fxMyTeam();
+  const tbl=el("div",{class:"fxstand"},el("div",{class:"sth"},el("span",{text:"#"}),el("span",{text:"Team"}),el("span",{text:"W-L-T"}),el("span",{text:"PF"}),el("span",{text:"PA"}),el("span",{text:"Strk"})));
+  FX.standings.forEach((r,i)=>tbl.append(el("div",{class:"str"+(me&&r.team_id===me.id?" me":"")+(i===pt-1?" cut":"")},el("span",{text:String(i+1)}),el("b",{text:fxTeamName(r.team_id)}),
+    el("span",{text:`${r.w}-${r.lo}-${r.t}`}),el("span",{text:fmt1(+r.pf)}),el("span",{text:fmt1(+r.pa)}),el("span",{text:r.streak||"–"}))));
+  v.append(el("a",{class:"btn ghostdark",href:`#league/${FX.league.id}/draft`,style:"margin-bottom:12px",text:"📋 Draft results"}));
+  v.append(el("div",{class:"panel"},el("h3",{text:"Standings"}),el("p",{class:"meta",style:"margin:0 0 8px",text:`Top ${pt} make the playoffs (line under #${pt}). Ties are broken by points for.`}),tbl));
+  const cur=FX.matchups.filter(m=>m.week===FX.curWeek);
+  if(cur.length)v.append(el("div",{class:"panel"},el("h3",{text:`This week (Week ${FX.curWeek})`}),...cur.map(m=>el("a",{class:"fxrow",href:`#league/${FX.league.id}/matchup`,onclick:()=>{FX.viewWeek=m.week;FX.viewMatch=m.id}},
+    el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:`${fxTeamName(m.team_a)} vs ${m.team_b?fxTeamName(m.team_b):"Bye"}`})),el("div",{class:"fxpts",text:`${fmt1(+m.pts_a)} – ${fmt1(+m.pts_b)}`})))));
 }
 
 /* ---------- Pool views ---------- */
