@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T15:20">
+<meta name="app-version" content="2026-12-07T16:30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -617,7 +617,22 @@ tr.out td{opacity:.5}
 .fxstand .str.me{background:#e8f6ee;border-radius:8px}
 .fxstand .str.cut{border-bottom:2px dashed #12263A}
 .fxstand span:nth-child(n+3){text-align:right}
+.fxhero-acts a.btn,.acts a.btn,a.btn{text-decoration:none}
 .btn.ghostdark{display:inline-block;background:#eef2f6!important;color:#12263A!important;text-decoration:none}
+.fxacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.fxadd{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:#1c7a45;color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer}
+.fxadd.w{background:#e09a1f;font-size:.85rem}
+.trmeter{margin:4px 0 12px}
+.trbar{height:10px;border-radius:99px;background:#e3e8ee;overflow:hidden}
+.trbar i{display:block;height:100%;background:linear-gradient(90deg,#1c7a45,#F2C14E)}
+.trlbl{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--muted);margin-top:4px;gap:6px}
+.trlbl b{color:#12263A;font-size:.85rem;text-align:center}
+.trcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.trcol .fxrow{padding:6px 2px;gap:6px}
+.trcol .fxpos{min-width:28px;font-size:.7rem}
+.fxrow.picked{background:#e8f6ee;border-radius:8px}
+.trchk{flex:none;width:18px;height:18px;border-radius:5px;border:2px solid #1c7a45;color:#1c7a45;font-weight:900;font-size:.8rem;display:grid;place-items:center}
+.trcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
 @keyframes penpulse{50%{box-shadow:0 0 2px rgba(255,40,60,.2)}}
 @media (prefers-reduced-motion:reduce){.pentag{animation:none}}
 .penwho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;color:#FFE1E1}
@@ -1419,6 +1434,7 @@ async function fxLoad(id){
     sb.rpc("is_app_owner")]);
   if(error||!lg){FX.league=null;return}
   FX.league=lg;FX.teams=tm||[];FX.rosters=ro||[];FX.log=lo||[];FX.owner=!!own;
+  if(["season","playoffs","done"].includes(lg.status))await fxMovesLoad();else{FX.waivers={};FX.trades=null}
   if(!FX.players||FX.players.sport!==lg.sport)await fxLoadPlayers(lg.sport);
   // Names of the people behind each team.
   const ids=FX.teams.map(t=>t.user_id).filter(Boolean);
@@ -1500,6 +1516,7 @@ function fxTeamTab(v){
   box.append(list);v.append(box);
 }
 
+
 /* ---------- Players ---------- */
 function fxPlayersTab(v){
   const sport=fxSport(),sc=FX.league.settings.scoring,f=FX.pf;
@@ -1524,7 +1541,8 @@ function fxPlayersTab(v){
     for(const p of ps.slice(0,150)){const t=owned[p.id];
       list.append(el("div",{class:"fxrow",onclick:()=>fxPlayerCard(p)},posChip(p.pos),fxHead(p,34),
         el("div",{class:"fxinfo"},el("div",{class:"fxnm"},p.name,fxStatus(p)),el("div",{class:"fxmeta",text:`${p.team}${t?` · on ${t.name}`:""}`})),
-        el("div",{class:"fxpts"},fmt1(fp(p)),el("small",{text:gp(p)?fmt1(fp(p)/gp(p)):"–"}))));
+        el("div",{class:"fxpts"},fmt1(fp(p)),el("small",{text:gp(p)?fmt1(fp(p)/gp(p)):"–"})),
+        fxSeasonOn()&&!t&&fxMyTeam()?el("button",{class:"fxadd"+(FX.waivers[p.id]?" w":""),title:FX.waivers[p.id]?"On waivers: claim":"Add",text:FX.waivers[p.id]?"W":"+",onclick:e=>{e.stopPropagation();fxAddFlow(p)}}):null));
     }
     if(ps.length>150)list.append(el("p",{class:"meta",style:"text-align:center",text:"Showing the top 150. Search to find anyone else."}));
   };
@@ -1543,7 +1561,8 @@ async function fxPlayerCard(p){
     el("div",{class:"fxcard-top"},fxHead(p,72),el("div",{},el("h3",{text:p.name}),el("div",{class:"fxmeta",text:`${p.team} · ${p.pos}${p.number?` · #${p.number}`:""}`}),
       el("div",{class:"fxcard-fp"},el("b",{text:fmt1(fp)}),el("span",{text:" fantasy pts"}),gp?el("span",{text:` · ${fmt1(fp/gp)} per game`}):null))),
     p.status&&p.status!=="Healthy"?el("div",{class:"fxinjbox"},el("b",{},st," ",p.status),p.injury_note?el("div",{text:p.injury_note}):null,
-      p.return_date?el("small",{text:`Expected back ${new Date(p.return_date+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"})}`}):null):el("div",{class:"fxok",text:"✅ Healthy"}));
+      p.return_date?el("small",{text:`Expected back ${new Date(p.return_date+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"})}`}):null):el("div",{class:"fxok",text:"✅ Healthy"}),
+    fxCardActions(p));
   const cols=goalie?[["gp","GP"],["gw","W"],["ga","GA"],["sv","SV"],["svp","SV%"],["so","SO"]]:p.sport==="nfl"?[]:[["gp","GP"],["g","G"],["a","A"],["pm","+/-"],["ppp","PPP"],["sog","SOG"],["hit","HIT"],["blk","BLK"]];
   if(cols.length)body.append(el("div",{class:"fxsec",text:"This season"}),el("table",{class:"fxtbl"},el("tr",{},...cols.map(c=>el("th",{text:c[1]}))),el("tr",{},...cols.map(c=>el("td",{text:s[c[0]]??"–"})))));
   const last=el("div",{},el("p",{class:"meta",text:"Loading recent games…"}));body.append(el("div",{class:"fxsec",text:"Last 5 games"}),last);
@@ -1561,7 +1580,7 @@ async function fxPlayerCard(p){
 /* ---------- League ---------- */
 async function fxLeagueTab(v){
   const lg=FX.league,st=lg.settings,sport=lg.sport;
-  if(!["setup","drafting"].includes(lg.status))await fxStandingsPanel(v);
+  if(!["setup","drafting"].includes(lg.status)){await fxStandingsPanel(v);fxMovesPanels(v,"league")}
   if(lg.note)v.append(el("div",{class:"fxnote"},el("b",{text:"📌 From the commissioner"}),el("div",{text:lg.note})));
   const tl=el("div",{class:"panel"},el("h3",{text:`Teams (${FX.teams.length} of ${st.teams})`}));
   FX.teams.forEach((t,i)=>{const pp=(FX.people||{})[t.user_id]||{};
@@ -1672,6 +1691,7 @@ function fxCommishTab(v){
     const paid=el("input",{type:"checkbox",checked:!!t.dues_paid});paid.onchange=async()=>{const{error}=await sb.rpc("fx_set_team_flags",{p_team:t.id,p_paid:paid.checked,p_locked:null});if(error)toast(errText(error))};
     const acts=el("div",{class:"acts"});
     if(!isC&&(lg.commissioner_id===uid()||FX.owner))acts.append(el("button",{class:"sm",text:isCo?"Remove co-commish":"Make co-commish",onclick:async()=>{const{error}=await sb.rpc("fx_set_co_commish",{l:lg.id,u:t.user_id,on_:!isCo});if(error)return toast(errText(error));await fxLoad(lg.id);fxRender("commish")}}));
+    if(FX.owner&&started)acts.append(el("button",{class:"sm",text:"✏️ Edit roster",onclick:()=>fxOwnerRoster(t)}));
     if(FX.owner)acts.append(el("button",{class:"sm",text:t.locked?"Unlock team":"Lock team",onclick:async()=>{const{error}=await sb.rpc("fx_set_team_flags",{p_team:t.id,p_paid:null,p_locked:!t.locked});if(error)return toast(errText(error));await fxLoad(lg.id);fxRender("commish")}}));
     if(!isC&&(FX.owner||!started)){const rm=el("button",{class:"sm danger",text:"Remove"});rm.onclick=async()=>{if(rm.dataset.a!=="1"){rm.dataset.a="1";rm.textContent="Tap again to remove";return}
       const{error}=await sb.rpc("fx_remove_team",{p_team:t.id});if(error)return toast(errText(error));await fxLoad(lg.id);fxRender("commish")};acts.append(rm)}
@@ -1687,6 +1707,20 @@ function fxCommishTab(v){
   v.append(sec("danger","⚠️","Delete league","Removes every team and roster",[del],started&&!FX.owner?"Only the app owner can delete a league once the draft has started.":null));
 }
 
+function fxOwnerRoster(t){
+  fxSheet(`Edit ${t.name}`,(body,close)=>{
+    const lg=FX.league;const redo=async(args,msg)=>{const{error}=await sb.rpc("fx_commish_roster",{l:lg.id,t:t.id,...args});if(error)return toast(errText(error));toast(msg);await fxLoad(lg.id);close();fxOwnerRoster(FX.teams.find(x=>x.id===t.id))};
+    body.append(el("p",{class:"meta",text:"App owner only. Every change shows in League history."}));
+    for(const r of FX.rosters.filter(r=>r.team_id===t.id)){const p=FX.players.by[r.player_id];if(!p)continue;
+      body.append(el("div",{class:"fxrow"},posChip(r.slot),el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:p.name}),el("div",{class:"fxmeta",text:`${p.team} · ${p.pos}`})),
+        el("button",{class:"sm danger",text:"Remove",onclick:()=>redo({p_add:null,p_drop:p.id},`${p.name} removed`)})))}
+    const q=el("input",{type:"text",placeholder:"Add a player: type a name"});const res=el("div");
+    q.oninput=()=>{const term=q.value.trim().toLowerCase();res.replaceChildren();if(term.length<3)return;
+      for(const p of FX.players.list.filter(p=>p.name.toLowerCase().includes(term)&&!FX.rosters.some(r=>r.player_id===p.id)).slice(0,8))
+        res.append(el("div",{class:"fxrow"},posChip(p.pos),el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:p.name}),el("div",{class:"fxmeta",text:p.team})),el("button",{class:"sm",text:"Add",onclick:()=>redo({p_add:p.id,p_drop:null},`${p.name} added`)})))};
+    body.append(el("div",{class:"field",style:"margin-top:10px"},q),res);
+  });
+}
 /* ---------- Home: your fantasy leagues ---------- */
 async function fxHomeSection(app){
   const{data}=await sb.rpc("fx_my_leagues");const ls=data||[];
@@ -2059,6 +2093,7 @@ async function fxLineupTab(v){
   }
   if(sel)box.append(el("button",{class:"sm",text:"Cancel",onclick:()=>{FX.sel=null;fxRender("team")}}));
   v.append(box);
+  fxMovesPanels(v,"team");
   fxLiveRefresh("team",data);
 }
 
@@ -2074,6 +2109,153 @@ async function fxStandingsPanel(v){
   const cur=FX.matchups.filter(m=>m.week===FX.curWeek);
   if(cur.length)v.append(el("div",{class:"panel"},el("h3",{text:`This week (Week ${FX.curWeek})`}),...cur.map(m=>el("a",{class:"fxrow",href:`#league/${FX.league.id}/matchup`,onclick:()=>{FX.viewWeek=m.week;FX.viewMatch=m.id}},
     el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:`${fxTeamName(m.team_a)} vs ${m.team_b?fxTeamName(m.team_b):"Bye"}`})),el("div",{class:"fxpts",text:`${fmt1(+m.pts_a)} – ${fmt1(+m.pts_b)}`})))));
+}
+
+/* ---------- Pickups, waivers and trades ---------- */
+async function fxMovesLoad(){
+  const lg=FX.league;
+  const[{data:wv},{data:cl},{data:tr},{data:tx}]=await Promise.all([
+    sb.from("fx_waiver_players").select("*").eq("league_id",lg.id),
+    sb.from("fx_claims").select("*").eq("league_id",lg.id).order("created_at",{ascending:false}).limit(30),
+    sb.from("fx_trades").select("*").eq("league_id",lg.id).order("created_at",{ascending:false}).limit(40),
+    sb.from("fx_transactions").select("*").eq("league_id",lg.id).order("at",{ascending:false}).limit(40)]);
+  FX.waivers=Object.fromEntries((wv||[]).filter(w=>new Date(w.clears_at)>Date.now()).map(w=>[w.player_id,w.clears_at]));
+  FX.claims=cl||[];FX.trades=tr||[];FX.tx=tx||[];
+}
+const fxSeasonOn=()=>FX.league&&["season","playoffs"].includes(FX.league.status);
+const fxOwnerOf=pid=>{const r=FX.rosters.find(r=>r.player_id===pid);return r?FX.teams.find(t=>t.id===r.team_id):null};
+const fxPlayerName=pid=>(FX.players.by[pid]||{}).name||"a player";
+const fxFpg=p=>p&&p.season&&p.season.gp?fxPts(p.season,FX.league.settings.scoring)/p.season.gp:0;
+function fxSheet(title,build){
+  const body=el("div",{class:"fxcard"});const ov=el("div",{class:"fxov",onclick:e=>{if(e.target===ov)ov.remove()}},body);
+  body.append(el("button",{class:"fxx","aria-label":"Close",text:"✕",onclick:()=>ov.remove()}),el("h3",{style:"margin:0 0 10px",text:title}));
+  build(body,()=>ov.remove());document.body.append(ov);
+}
+// Pick a player from my roster to drop (or none).
+function fxPickDrop(body,needed,onPick){
+  const me=fxMyTeam(),mine=FX.rosters.filter(r=>r.team_id===me.id).map(r=>FX.players.by[r.player_id]).filter(Boolean).sort((a,b)=>fxFpg(a)-fxFpg(b));
+  body.append(el("p",{class:"meta",style:"margin:0 0 8px",text:needed?"Your roster is full. Pick someone to drop (lowest scorers first):":"Drop someone too? (optional)"}));
+  if(!needed)body.append(el("button",{class:"btn",style:"margin-bottom:8px",text:"No drop needed",onclick:()=>onPick(null)}));
+  for(const p of mine)body.append(el("div",{class:"fxrow",onclick:()=>onPick(p.id)},posChip(p.pos),fxHead(p,30),
+    el("div",{class:"fxinfo"},el("div",{class:"fxnm"},p.name,fxStatus(p)),el("div",{class:"fxmeta",text:`${p.team} · ${fmt1(fxFpg(p))} pts/game`})),el("span",{class:"sm",text:"Drop"})));
+}
+function fxRosterFull(){const me=fxMyTeam(),ro=FX.league.settings.roster;const total=Object.entries(ro).filter(([k])=>k!=="IR").reduce((a,[,v])=>a+(+v||0),0);
+  return FX.rosters.filter(r=>r.team_id===me.id&&r.slot!=="IR").length>=total}
+async function fxAddFlow(p){
+  const lg=FX.league,onWaivers=FX.waivers&&FX.waivers[p.id],faab=lg.settings.waivers.type==="faab",me=fxMyTeam();
+  if(!me)return toast("You don’t have a team in this league");
+  const full=fxRosterFull();
+  const go=async(drop,close,bid)=>{
+    const{error}=onWaivers?await sb.rpc("fx_claim",{l:lg.id,p_add:p.id,p_drop:drop,p_bid:bid||0}):await sb.rpc("fx_add_drop",{l:lg.id,p_add:p.id,p_drop:drop});
+    if(error)return toast(errText(error));close();
+    toast(onWaivers?`Claim placed for ${p.name}. It’s decided when he clears waivers.`:`${p.name} is on your team${drop?`, ${fxPlayerName(drop)} dropped`:""}`);
+    await fxLoad(lg.id);fxRender(parseRoute().tab)};
+  fxSheet(onWaivers?`Claim ${p.name}`:`Add ${p.name}`,(body,close)=>{
+    if(onWaivers)body.append(el("div",{class:"note",style:"margin-bottom:10px",text:`${p.name} is on waivers until ${new Date(onWaivers).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}. Claims are decided then: ${faab?"highest bid wins":"best waiver priority wins (you’re #"+me.waiver_priority+")"}.`}));
+    let bid=null;
+    if(onWaivers&&faab){bid=el("input",{type:"number",min:"0",max:String(me.faab),value:"1"});body.append(el("label",{class:"field"},el("span",{text:`Your bid (you have $${me.faab})`}),bid))}
+    fxPickDrop(body,full,d=>go(d,close,bid?+bid.value:0));
+  });
+}
+function fxDropFlow(p){
+  fxSheet(`Drop ${p.name}?`,(body,close)=>{
+    body.append(el("p",{class:"meta",text:`He’ll go on waivers for ${FX.league.settings.waivers.days} days, then anyone can pick him up.`}),
+      el("button",{class:"btn danger",text:`Drop ${p.name}`,onclick:async()=>{const{error}=await sb.rpc("fx_add_drop",{l:FX.league.id,p_add:null,p_drop:p.id});if(error)return toast(errText(error));close();toast(`${p.name} dropped`);await fxLoad(FX.league.id);fxRender(parseRoute().tab)}}));
+  });
+}
+async function fxToggleBlock(p){
+  const me=fxMyTeam();const on=(me.trade_block||[]).includes(p.id);
+  const ids=on?me.trade_block.filter(x=>x!==p.id):[...(me.trade_block||[]),p.id];
+  const{error}=await sb.rpc("fx_set_trade_block",{l:FX.league.id,ids});if(error)return toast(errText(error));
+  me.trade_block=ids;toast(on?`${p.name} is off the trade block`:`${p.name} is on the trade block`);
+}
+// Trade builder with a fairness meter (season fantasy points per game).
+function fxTradeFlow(withTeam,wantPid){
+  const me=fxMyTeam();if(!me)return;
+  const lg=FX.league;let to=withTeam||(FX.teams.find(t=>t.id!==me.id)||{}).id;const give=new Set(),get=new Set(wantPid?[wantPid]:[]);
+  fxSheet("Propose a trade",(body,close)=>{
+    const draw=()=>{body.querySelectorAll(".trb").forEach(n=>n.remove());const wrap=el("div",{class:"trb"});
+      const sel=el("select",{},...FX.teams.filter(t=>t.id!==me.id).map(t=>el("option",{value:t.id,selected:t.id===to,text:t.name})));
+      sel.onchange=()=>{to=sel.value;get.clear();draw()};
+      const col=(teamId,set,label)=>{const box=el("div",{class:"trcol"},el("div",{class:"fxsec",text:label}));
+        const t=FX.teams.find(x=>x.id===teamId)||{};
+        for(const r of FX.rosters.filter(r=>r.team_id===teamId)){const p=FX.players.by[r.player_id];if(!p)continue;
+          const on=set.has(p.id);
+          box.append(el("div",{class:"fxrow"+(on?" picked":""),onclick:()=>{on?set.delete(p.id):set.add(p.id);draw()}},el("span",{class:"trchk",text:on?"✓":""}),posChip(p.pos),
+            el("div",{class:"fxinfo"},el("div",{class:"fxnm"},p.name,(t.trade_block||[]).includes(p.id)?el("span",{class:"fxinj q",text:"BLOCK"}):null,fxStatus(p)),el("div",{class:"fxmeta",text:`${p.team} · ${fmt1(fxFpg(p))}/g`}))))}
+        return box};
+      const vGive=[...give].reduce((s,id)=>s+fxFpg(FX.players.by[id]),0),vGet=[...get].reduce((s,id)=>s+fxFpg(FX.players.by[id]),0);
+      const pct=vGive+vGet>0?Math.round(vGet/(vGive+vGet)*100):50;
+      const verdict=!give.size&&!get.size?"Pick players on both sides":Math.abs(pct-50)<=8?"⚖️ Looks fair":pct>50?"📈 You win this trade on paper":"📉 They win this trade on paper";
+      const note=el("input",{type:"text",maxlength:"200",placeholder:"Add a note (optional)"});
+      const send=el("button",{class:"btn wide",text:"Send offer",disabled:!give.size&&!get.size,onclick:async()=>{send.disabled=true;
+        const{error}=await sb.rpc("fx_propose_trade",{l:lg.id,p_to:to,p_give:[...give],p_get:[...get],p_note:note.value});send.disabled=false;
+        if(error)return toast(errText(error));close();toast("Trade offer sent");await fxLoad(lg.id);fxRender(parseRoute().tab)}});
+      wrap.append(el("label",{class:"field"},el("span",{text:"Trade with"}),sel),
+        el("div",{class:"trmeter"},el("div",{class:"trbar"},el("i",{style:`width:${pct}%`})),el("div",{class:"trlbl"},el("span",{text:`You get ${fmt1(vGet)}/g`}),el("b",{text:verdict}),el("span",{text:`You give ${fmt1(vGive)}/g`}))),
+        el("div",{class:"trcols"},col(me.id,give,"You give"),col(to,get,"You get")),el("div",{class:"field"},note),send);
+      body.append(wrap)};
+    draw();
+  });
+}
+// Buttons on the player card.
+function fxCardActions(p){
+  if(!FX.league||!fxSeasonOn())return null;
+  const me=fxMyTeam();if(!me)return null;
+  const own=fxOwnerOf(p.id);const box=el("div",{class:"fxacts"});
+  if(!own)box.append(el("button",{class:"btn",text:FX.waivers&&FX.waivers[p.id]?"📝 Claim off waivers":"➕ Add to my team",onclick:()=>{document.querySelector(".fxov")?.remove();fxAddFlow(p)}}));
+  else if(own.id===me.id){box.append(el("button",{class:"sm",text:(me.trade_block||[]).includes(p.id)?"Remove from trade block":"🔁 Put on trade block",onclick:()=>{fxToggleBlock(p);document.querySelector(".fxov")?.remove()}}),
+    el("button",{class:"sm danger",text:"Drop",onclick:()=>{document.querySelector(".fxov")?.remove();fxDropFlow(p)}}))}
+  else box.append(el("div",{class:"fxmeta",text:`On ${own.name}`}),el("button",{class:"btn",text:"🔁 Propose a trade",onclick:()=>{document.querySelector(".fxov")?.remove();fxTradeFlow(own.id,p.id)}}));
+  return box;
+}
+// Trades, claims and league activity (My Team + League tabs).
+function fxTradeLine(x){const g=x.give.map(fxPlayerName).join(", ")||"nothing",r=x.get.map(fxPlayerName).join(", ")||"nothing";return `${fxTeamName(x.from_team)} gives ${g} · gets ${r}`}
+function fxMovesPanels(v,where){
+  const me=fxMyTeam(),lg=FX.league;if(!FX.trades)return;
+  const mineT=me?FX.trades.filter(x=>[x.from_team,x.to_team].includes(me.id)&&["offered","review"].includes(x.status)):[];
+  const reviewT=FX.trades.filter(x=>x.status==="review"&&(!me||![x.from_team,x.to_team].includes(me.id)));
+  const act=async(fn,args,msg)=>{const{error}=await sb.rpc(fn,args);if(error)return toast(errText(error));toast(msg);await fxLoad(lg.id);fxRender(parseRoute().tab)};
+  if(where==="team"){
+    if(mineT.length){const box=el("div",{class:"panel"},el("h3",{text:"Your trades"}));
+      for(const x of mineT){const incoming=x.to_team===me.id&&x.status==="offered";
+        box.append(el("div",{class:"trcard"},el("div",{class:"fxnm",text:incoming?`📨 Offer from ${fxTeamName(x.from_team)}`:x.status==="review"?"⏳ Accepted, under review":`📤 Offer to ${fxTeamName(x.to_team)}`}),
+          el("div",{class:"fxmeta",style:"white-space:normal",text:incoming?`You get ${x.give.map(fxPlayerName).join(", ")||"nothing"} · You give ${x.get.map(fxPlayerName).join(", ")||"nothing"}`:fxTradeLine(x)}),
+          x.note?el("div",{class:"fxmeta",style:"white-space:normal",text:`“${x.note}”`}):null,
+          x.status==="review"?el("small",{class:"meta",text:`Goes through ${new Date(x.review_until).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})} unless it’s vetoed`}):null,
+          el("div",{class:"acts"},incoming?el("button",{class:"btn",text:"Accept",onclick:()=>act("fx_respond_trade",{tr:x.id,p_accept:true},"Trade accepted")}):null,
+            incoming?el("button",{class:"sm",text:"Reject",onclick:()=>act("fx_respond_trade",{tr:x.id,p_accept:false},"Trade rejected")}):null,
+            x.from_team===me.id&&x.status==="offered"?el("button",{class:"sm",text:"Cancel offer",onclick:()=>act("fx_cancel_trade",{tr:x.id},"Offer cancelled")}):null)))}
+      v.append(box)}
+    const myClaims=FX.claims.filter(c=>me&&c.team_id===me.id&&(c.status==="pending"||Date.now()-new Date(c.processed_at||c.created_at)<3*864e5));
+    if(myClaims.length)v.append(el("div",{class:"panel"},el("h3",{text:"Your waiver claims"}),...myClaims.map(c=>el("div",{class:"fxrow"},
+      el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:`+ ${fxPlayerName(c.add_player)}${c.drop_player?`  − ${fxPlayerName(c.drop_player)}`:""}`}),
+        el("div",{class:"fxmeta",text:c.status==="pending"?`Pending${lg.settings.waivers.type==="faab"?` · bid $${c.bid}`:""}`:c.status==="won"?"✅ Won":c.status==="lost"?`❌ ${c.note||"Lost"}`:"Cancelled"})),
+      c.status==="pending"?el("button",{class:"sm",text:"Cancel",onclick:()=>act("fx_cancel_claim",{c:c.id},"Claim cancelled")}):null))));
+    v.append(el("div",{class:"acts",style:"margin:4px 0 14px"},el("a",{class:"btn",href:`#league/${lg.id}/players`,text:"➕ Add players"}),el("button",{class:"sm",text:"🔁 Propose a trade",onclick:()=>fxTradeFlow()})));
+  }
+  if(where==="league"){
+    if(reviewT.length){const box=el("div",{class:"panel"},el("h3",{text:"Trades under review"}));
+      for(const x of reviewT){const mv=me&&x.votes[me.id];
+        box.append(el("div",{class:"trcard"},el("div",{class:"fxmeta",style:"white-space:normal",text:fxTradeLine(x)}),
+          el("small",{class:"meta",text:`Goes through ${new Date(x.review_until).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})} unless ${lg.settings.trades.review==="commish"?"the commissioner vetoes it":"most managers vote to veto"}`}),
+          el("div",{class:"acts"},lg.settings.trades.review==="vote"&&me?el("button",{class:"sm"+(mv==="veto"?" danger":""),text:mv==="veto"?"You voted veto":"Vote to veto",onclick:()=>act("fx_vote_trade",{tr:x.id,p_veto:true},"Veto vote counted")}):null,
+            lg.settings.trades.review==="vote"&&me&&mv==="veto"?el("button",{class:"sm",text:"Change to OK",onclick:()=>act("fx_vote_trade",{tr:x.id,p_veto:false},"Vote changed")}):null,
+            fxIsCommish()?el("button",{class:"btn",text:"Approve now",onclick:()=>act("fx_commish_trade",{tr:x.id,p_ok:true},"Trade approved")}):null,
+            fxIsCommish()?el("button",{class:"sm danger",text:"Veto",onclick:()=>act("fx_commish_trade",{tr:x.id,p_ok:false},"Trade vetoed")}):null)))}
+      v.append(box)}
+    // Trade block
+    const blk=FX.teams.flatMap(t=>(t.trade_block||[]).filter(id=>FX.rosters.some(r=>r.player_id===id&&r.team_id===t.id)).map(id=>[t,FX.players.by[id]])).filter(x=>x[1]);
+    if(blk.length)v.append(el("div",{class:"panel"},el("h3",{text:"🔁 Trade block"}),el("p",{class:"meta",style:"margin:0 0 6px",text:"Players their managers are willing to trade."}),
+      ...blk.map(([t,p])=>el("div",{class:"fxrow",onclick:()=>fxPlayerCard(p)},posChip(p.pos),fxHead(p,30),el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:p.name}),el("div",{class:"fxmeta",text:`${t.name} · ${fmt1(fxFpg(p))}/g`}))))));
+    // Waiver order + activity
+    const wo=[...FX.teams].sort((a,b)=>(a.waiver_priority||99)-(b.waiver_priority||99));
+    v.append(el("div",{class:"panel"},el("h3",{text:lg.settings.waivers.type==="faab"?"Waiver budgets":"Waiver order"}),
+      ...wo.map(t=>el("div",{class:"fxlog"},el("b",{text:lg.settings.waivers.type==="faab"?`$${t.faab??100}`:`#${t.waiver_priority??"–"}`}),el("span",{text:` ${t.name}`})))));
+    if(FX.tx.length)v.append(el("div",{class:"panel"},el("h3",{text:"Recent moves"}),...FX.tx.slice(0,25).map(x=>el("div",{class:"fxlog"},
+      el("b",{text:{add:"➕",claim:"📝",drop:"➖",trade:"🔁"}[x.kind]||"•"}),el("span",{text:x.kind==="trade"?` ${x.detail}`:` ${fxTeamName(x.team_id)} ${x.kind==="drop"?"dropped":x.kind==="claim"?"claimed":"added"} ${fxPlayerName(x.player_id)}`}),
+      el("small",{text:new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})})))));
+  }
 }
 
 /* ---------- Pool views ---------- */
