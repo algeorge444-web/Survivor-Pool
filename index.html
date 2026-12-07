@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-11-30T16:40">
+<meta name="app-version" content="2026-12-07T08:40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -511,6 +511,12 @@ const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) :
 
 const NHL_TEAMS={ANA:["Anaheim Ducks","#F47A38"],BOS:["Boston Bruins","#FFB81C"],BUF:["Buffalo Sabres","#003087"],CGY:["Calgary Flames","#C8102E"],CAR:["Carolina Hurricanes","#CE1126"],CHI:["Chicago Blackhawks","#CF0A2C"],COL:["Colorado Avalanche","#6F263D"],CBJ:["Columbus Blue Jackets","#002654"],DAL:["Dallas Stars","#006847"],DET:["Detroit Red Wings","#CE1126"],EDM:["Edmonton Oilers","#FF4C00"],FLA:["Florida Panthers","#C8102E"],LAK:["Los Angeles Kings","#8A8D8F"],MIN:["Minnesota Wild","#154734"],MTL:["Montreal Canadiens","#AF1E2D"],NSH:["Nashville Predators","#FFB81C"],NJD:["New Jersey Devils","#CE1126"],NYI:["New York Islanders","#00539B"],NYR:["New York Rangers","#0038A8"],OTT:["Ottawa Senators","#C52032"],PHI:["Philadelphia Flyers","#F74902"],PIT:["Pittsburgh Penguins","#FCB514"],SJS:["San Jose Sharks","#006D75"],SEA:["Seattle Kraken","#68A2B9"],STL:["St. Louis Blues","#002F87"],TBL:["Tampa Bay Lightning","#002868"],TOR:["Toronto Maple Leafs","#00205B"],UTA:["Utah Mammoth","#71AFE5"],VAN:["Vancouver Canucks","#00843D"],VGK:["Vegas Golden Knights","#B4975A"],WSH:["Washington Capitals","#C8102E"],WPG:["Winnipeg Jets","#041E42"]};
 const NFL_TEAMS={ARI:["Arizona Cardinals","#97233F"],ATL:["Atlanta Falcons","#A71930"],BAL:["Baltimore Ravens","#241773"],BUF:["Buffalo Bills","#00338D"],CAR:["Carolina Panthers","#0085CA"],CHI:["Chicago Bears","#0B162A"],CIN:["Cincinnati Bengals","#FB4F14"],CLE:["Cleveland Browns","#FF3C00"],DAL:["Dallas Cowboys","#003594"],DEN:["Denver Broncos","#FB4F14"],DET:["Detroit Lions","#0076B6"],GB:["Green Bay Packers","#203731"],HOU:["Houston Texans","#03202F"],IND:["Indianapolis Colts","#002C5F"],JAX:["Jacksonville Jaguars","#006778"],KC:["Kansas City Chiefs","#E31837"],LV:["Las Vegas Raiders","#A5ACAF"],LAC:["Los Angeles Chargers","#0080C6"],LAR:["Los Angeles Rams","#003594"],MIA:["Miami Dolphins","#008E97"],MIN:["Minnesota Vikings","#4F2683"],NE:["New England Patriots","#002244"],NO:["New Orleans Saints","#D3BC8D"],NYG:["New York Giants","#0B2265"],NYJ:["New York Jets","#125740"],PHI:["Philadelphia Eagles","#004C54"],PIT:["Pittsburgh Steelers","#FFB612"],SF:["San Francisco 49ers","#AA0000"],SEA:["Seattle Seahawks","#69BE28"],TB:["Tampa Bay Buccaneers","#D50A0A"],TEN:["Tennessee Titans","#4B92DB"],WSH:["Washington Commanders","#5A1414"]};
+// New pools are named "NHL Survivor Pool" / "NFL Survivor Pool" to match the sport, until you type your own name.
+function autoPoolName(sel,input){
+  const def=v=>`${v.toUpperCase()} Survivor Pool`;
+  input.value=def(sel.value);
+  sel.addEventListener("change",()=>{if(!input.value.trim()||/^(NHL|NFL) Survivor Pool$/.test(input.value.trim()))input.value=def(sel.value)});
+}
 const SPORTS={
   nhl:{label:"NHL",teams:NHL_TEAMS,tab:"This Saturday",slate:"Saturday",blurb:"NHL Saturdays"},
   nfl:{label:"NFL",teams:NFL_TEAMS,tab:"This Week",slate:"week",blurb:"NFL weekly"}
@@ -680,8 +686,9 @@ function renderAuth(){
   const first=el("input",{type:"text",autocomplete:"given-name",maxlength:"20"});
   const email=el("input",{type:"email",autocomplete:"email"});
   const pw=el("input",{type:"password",autocomplete:m==="signup"?"new-password":"current-password",minlength:"8"});
-  const poolName=el("input",{type:"text",maxlength:"60",placeholder:"e.g. Sunday Survivors"});
+  const poolName=el("input",{type:"text",maxlength:"60",value:"NHL Survivor Pool"});
   const sport=el("select",{},el("option",{value:"nhl",text:"NHL · pick a team every Saturday"}),el("option",{value:"nfl",text:"NFL · pick a team every week"}));
+  autoPoolName(sport,poolName);
   const go=(mode)=>{S.authMode=mode;S.authMsg=null;renderAuth()};
   const btn=el("button",{class:"btn wide"});
   const busy=async fn=>{btn.disabled=true;try{await fn()}catch(e){S.authMsg={text:errText(e)};renderAuth()}btn.disabled=false};
@@ -1139,8 +1146,9 @@ function renderHome(){
         p.friendly?el("span",{class:"badge friendly-b",text:"🏆 Friendly"}):null,
         (S.spectating&&S.spectating.has(p.id))?el("span",{class:"badge",text:"👀 Spectating"}):p.commissioner_id===uid()?el("span",{class:"badge",text:"Commissioner"}):(p.co_commissioners||[]).includes(uid())?el("span",{class:"badge",text:"Co-commissioner"}):null)));
   }
-  const name=el("input",{type:"text",placeholder:"e.g. Sunday Survivors",maxlength:"60","aria-label":"Survivor pool name"});
+  const name=el("input",{type:"text",value:"NHL Survivor Pool",maxlength:"60","aria-label":"Survivor pool name"});
   const sport=el("select",{"aria-label":"Sport"},el("option",{value:"nhl",text:"NHL · pick a team every Saturday"}),el("option",{value:"nfl",text:"NFL · pick a team every week"}));
+  autoPoolName(sport,name);
   const btn=el("button",{class:"btn",text:"Create pool"});
   const poolTeam=el("input",{type:"text",maxlength:"30",value:"",placeholder:"e.g. Zero Pucks Given","aria-label":"Your team name for this pool"});
   btn.onclick=async()=>{const n=name.value.trim();if(!n)return name.focus();
