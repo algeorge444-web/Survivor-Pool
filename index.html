@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T08:40">
+<meta name="app-version" content="2026-12-07T09:25">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -687,7 +687,7 @@ function renderAuth(){
   const email=el("input",{type:"email",autocomplete:"email"});
   const pw=el("input",{type:"password",autocomplete:m==="signup"?"new-password":"current-password",minlength:"8"});
   const poolName=el("input",{type:"text",maxlength:"60",value:"NHL Survivor Pool"});
-  const sport=el("select",{},el("option",{value:"nhl",text:"NHL · pick a team every Saturday"}),el("option",{value:"nfl",text:"NFL · pick a team every week"}));
+  const sport=el("select",{},el("option",{value:"nhl",text:"NHL Survivor Pool"}),el("option",{value:"nfl",text:"NFL Survivor Pool"}));
   autoPoolName(sport,poolName);
   const go=(mode)=>{S.authMode=mode;S.authMsg=null;renderAuth()};
   const btn=el("button",{class:"btn wide"});
@@ -1147,7 +1147,7 @@ function renderHome(){
         (S.spectating&&S.spectating.has(p.id))?el("span",{class:"badge",text:"👀 Spectating"}):p.commissioner_id===uid()?el("span",{class:"badge",text:"Commissioner"}):(p.co_commissioners||[]).includes(uid())?el("span",{class:"badge",text:"Co-commissioner"}):null)));
   }
   const name=el("input",{type:"text",value:"NHL Survivor Pool",maxlength:"60","aria-label":"Survivor pool name"});
-  const sport=el("select",{"aria-label":"Sport"},el("option",{value:"nhl",text:"NHL · pick a team every Saturday"}),el("option",{value:"nfl",text:"NFL · pick a team every week"}));
+  const sport=el("select",{"aria-label":"Sport"},el("option",{value:"nhl",text:"NHL Survivor Pool"}),el("option",{value:"nfl",text:"NFL Survivor Pool"}));
   autoPoolName(sport,name);
   const btn=el("button",{class:"btn",text:"Create pool"});
   const poolTeam=el("input",{type:"text",maxlength:"30",value:"",placeholder:"e.g. Zero Pucks Given","aria-label":"Your team name for this pool"});
