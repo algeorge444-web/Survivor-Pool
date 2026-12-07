@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T19:20">
+<meta name="app-version" content="2026-12-07T19:45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2078,7 +2078,7 @@ async function fxScoreData(teamIds,d1,d2){
   const gids=[...new Set((games||[]).map(g=>g.id))];
   let stats=[];
   if(pids.length&&gids.length){const{data}=await sb.from("fx_game_stats").select("game_id,player_id,stats").eq("sport",lg.sport).in("game_id",gids).in("player_id",pids);stats=data||[]}
-  return{snaps:snaps||[],games:games||[],stats,today};
+  return{snaps:snaps||[],games:games||[],stats,today,d1,d2};
 }
 function fxPlayerWeek(pid,teamId,data){
   const sc=FX.league.settings.scoring;let act=0,bench=0,gp=0;
@@ -2088,9 +2088,15 @@ function fxPlayerWeek(pid,teamId,data){
   return{act:Math.round(act*10)/10,bench:Math.round(bench*10)/10,gp};
 }
 function fxTodayGame(p,data){
-  const g=data.games.find(g=>g.game_date===data.today&&(g.away===p.team||g.home===p.team));if(!g)return null;
+  // Hockey: today's game. Football: this week's game (one per team), so a Sunday game still shows on Wednesday.
+  const nfl=FX.league&&FX.league.sport==="nfl";
+  const mine=data.games.filter(g=>g.away===p.team||g.home===p.team);
+  const g=nfl?(mine.filter(g=>g.game_date>=(data.d1||data.today)&&g.game_date<=(data.d2||data.today)).sort((a,b)=>a.start_time<b.start_time?-1:1)[0])
+            :mine.find(g=>g.game_date===data.today);
+  if(!g)return null;
   const home=g.home===p.team,opp=home?g.away:g.home;
-  if(g.state==="FUT")return{txt:`${home?"vs":"@"} ${opp} ${new Date(g.start_time).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`,state:"FUT",g};
+  const when=new Date(g.start_time),day=nfl&&g.game_date!==data.today?when.toLocaleDateString([], {weekday:"short"})+" ":"";
+  if(g.state==="FUT")return{txt:`${home?"vs":"@"} ${opp} ${day}${when.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`,state:"FUT",g};
   const us=home?g.home_score:g.away_score,them=home?g.away_score:g.home_score;
   if(g.state==="LIVE")return{txt:`LIVE ${us}-${them} ${home?"vs":"@"} ${opp}`,state:"LIVE",g};
   return{txt:`${us>them?"W":"L"} ${us}-${them} ${home?"vs":"@"} ${opp}`,state:"FINAL",g};
@@ -2159,7 +2165,7 @@ async function fxMatchupTab(v){
     const avg=p.season&&p.season.gp?fxPts(p.season,sc)/p.season.gp:0;
     return el("div",{class:"mup"+(right?" r":""),onclick:()=>fxPlayerCard(p)},fxHead(p,28),
       el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:p.name.replace(/^(\S)\S*\s/,"$1. ")}),el("div",{class:"fxmeta"},fxStatus(p),` ${p.team}`),
-        el("div",{class:"mugm"+(tg&&tg.state==="LIVE"?" live":""),text:tg?tg.txt:"No game today"})),
+        el("div",{class:"mugm"+(tg&&tg.state==="LIVE"?" live":""),text:tg?tg.txt:lg.sport==="nfl"?"Bye week":"No game today"})),
       el("div",{class:"mupts"+(bench?" bn":"")},fmt1(bench?wk.bench:wk.act),el("span",{class:"avg",text:`avg ${fmt1(avg)}`})))};
   for(const s of FX_SLOTS[fxSport()]){const[xa,xb]=rowsBy(s);const n=Math.max(xa.length,xb.length);
     for(let i=0;i<n;i++){const ra=xa[i],rb=xb[i];
@@ -2195,14 +2201,14 @@ async function fxLineupTab(v){
   const ro=lg.settings.roster;
   const playingToday=mine.filter(x=>fxTodayGame(x.p,data)).length;
   v.append(el("div",{class:"fxhero"},el("div",{class:"fxhero-top"},el("span",{class:"fxbadge",text:`Week ${FX.curWeek}`}),el("span",{text:fxTeamRecord(me.id)})),
-    el("div",{class:"fxhero-big",text:me.name}),el("div",{class:"fxhero-sub",text:`${playingToday} of your players have a game today · lineups lock at each game’s start`})));
+    el("div",{class:"fxhero-big",text:me.name}),el("div",{class:"fxhero-sub",text:`${playingToday} of your players ${lg.sport==="nfl"?"play this week":"have a game today"} · ${lg.sport==="nfl"?"players lock at kickoff for the rest of the week":"lineups lock at each game’s start"}`})));
   FX.viewWeek=FX.curWeek;fxScheduleBar(v);
   const sel=FX.sel;
   if(lg.sport==="nhl"&&fxSeasonOn())v.append(el("button",{class:"btn wide",style:"margin-bottom:12px",text:"⚡ Start active players",onclick:async e=>{e.target.disabled=true;
     const{data:n,error}=await sb.rpc("fx_start_active",{l:lg.id});e.target.disabled=false;if(error)return toast(errText(error));
     toast(n?`Moved ${n} player${n===1?"":"s"}: everyone playing today is in your lineup`:"Your lineup already has everyone who plays today");await fxLoad(lg.id);fxRender("team")}}));
   if(lg.status==="done"&&(lg.settings.keepers||0)>0)v.append(fxKeepersPanel(me));
-  const box=el("div",{class:"panel"},el("h3",{text:"Today’s lineup"}),el("p",{class:"meta",style:"margin:0 0 8px",text:sel?"Now tap the spot or player to swap with.":"Tap a player, then tap where you want him. Locked players (🔒) have already started."}));
+  const box=el("div",{class:"panel"},el("h3",{text:lg.sport==="nfl"?"This week’s lineup":"Today’s lineup"}),el("p",{class:"meta",style:"margin:0 0 8px",text:sel?"Now tap the spot or player to swap with.":"Tap a player, then tap where you want him. Locked players (🔒) have already started."}));
   const rows=[];
   for(const s of FX_SLOTS[fxSport()]){const inS=mine.filter(x=>x.r.slot===s);const n=s==="BN"||s==="IR"?Math.max(inS.length,s==="IR"?(ro.IR||0):0):(ro[s]||0);
     for(let i=0;i<n;i++)rows.push([s,inS[i]||null])}
@@ -2212,7 +2218,7 @@ async function fxLineupTab(v){
     const row=el("div",{class:"fxrow lu"+(isSel?" sel":"")+(x?"":" empty")+(lock?" locked":"")},posChip(s),
       x?fxHead(x.p,32):el("span",{class:"fxhs ph",style:"width:32px;height:32px"}),
       el("div",{class:"fxinfo"},el("div",{class:"fxnm"},x?x.p.name:"Empty",x?fxStatus(x.p):null,lock?" 🔒":""),
-        el("div",{class:"fxmeta",text:x?`${x.p.team} · ${x.p.pos} · ${tg?tg.txt:"no game today"}`:s==="IR"?"Injured reserve":""})),
+        el("div",{class:"fxmeta",text:x?`${x.p.team} · ${x.p.pos} · ${tg?tg.txt:lg.sport==="nfl"?"bye week":"no game today"}`:s==="IR"?"Injured reserve":""})),
       x?el("div",{class:"fxpts"},fmt1(["BN","IR"].includes(s)?wk.bench:wk.act),el("small",{text:"this week"})):null);
     row.onclick=async()=>{
       if(!FX.sel){if(!x)return;if(lock)return toast(`${x.p.name} is locked: his game has started`);FX.sel=x.p.id;fxRender("team");return}
