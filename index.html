@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T13:40">
+<meta name="app-version" content="2026-12-07T14:10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -633,6 +633,22 @@ tr.out td{opacity:.5}
 .fxrow.picked{background:#e8f6ee;border-radius:8px}
 .trchk{flex:none;width:18px;height:18px;border-radius:5px;border:2px solid #1c7a45;color:#1c7a45;font-weight:900;font-size:.8rem;display:grid;place-items:center}
 .trcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
+.fxchat{display:flex;flex-direction:column;height:calc(100vh - 260px);min-height:380px;padding:0!important;overflow:hidden}
+.fxchat.compact{height:420px;min-height:0}
+.fxmsgs{flex:1;overflow-y:auto}
+.fxchatin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
+.fxchatin textarea{flex:1;resize:none;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--ice);font:inherit;color:var(--ink);max-height:120px}
+.fxday{align-self:center;font-size:.72rem;color:var(--muted);background:#eef2f6;border-radius:99px;padding:2px 10px;margin:4px 0}
+.fxsched{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:10px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.fxwk{flex:none;min-width:118px;max-width:150px;text-align:left;border:1px solid var(--line);background:var(--surface,#fff);border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}
+.fxwk small{font-size:.68rem;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.fxwk b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#12263A}
+.fxwkres{font-size:.74rem;color:var(--muted);font-weight:700}
+.fxwk.w{border-color:#1c7a45;background:#e8f6ee}.fxwk.w .fxwkres{color:#1c7a45}
+.fxwk.l{border-color:#e2b4b8;background:#fdf0f1}.fxwk.l .fxwkres{color:#B3161E}
+.fxwk.cur{border:2px solid #F2C14E;box-shadow:0 0 0 3px rgba(242,193,78,.25)}
+.fxwk.sel{background:#12263A;border-color:#12263A}.fxwk.sel b,.fxwk.sel small,.fxwk.sel .fxwkres{color:#fff}
+.fxwk.po small{color:#b07d00}
 @keyframes penpulse{50%{box-shadow:0 0 2px rgba(255,40,60,.2)}}
 @media (prefers-reduced-motion:reduce){.pentag{animation:none}}
 .penwho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;color:#FFE1E1}
@@ -1474,8 +1490,8 @@ function fxHeader(tab){
   const nm=S.first||(S.session.user.email||"").split("@")[0];
   row.append(el("a",{class:"acct acctlink",href:"#profile","aria-label":"My profile"},avatarEl(myAvatar(),nm,38),el("div",{class:"acctname",text:nm}),el("div",{class:"acctsub",text:"Profile"})));
   h.append(row);
-  const tabs=lg.status==="setup"||lg.status==="drafting"?[["team","My Team"],["draft",lg.status==="drafting"?"🔴 Draft":"Draft"],["players","Players"],["league","League"]]
-    :[["team","My Team"],["matchup","Matchup"],["players","Players"],["league","League"]];
+  const tabs=lg.status==="setup"||lg.status==="drafting"?[["team","My Team"],["draft",lg.status==="drafting"?"🔴 Draft":"Draft"],["players","Players"],["league","League"],["chat","Chat"]]
+    :[["team","My Team"],["matchup","Matchup"],["players","Players"],["league","League"],["chat","Chat"]];
   if(fxIsCommish())tabs.push(["commish","Commish Tools"]);
   const nav=el("nav",{});for(const[k,l]of tabs)nav.append(el("a",{href:`#league/${lg.id}/${k}`,text:l,"aria-current":tab===k?"page":null}));
   h.append(nav);
@@ -1485,7 +1501,7 @@ function fxRender(tab){
   if(tab==="commish"&&!fxIsCommish())tab="team";
   fxHeader(tab);const v=$("app");v.replaceChildren();
   if(tab!=="draft")fxStopDraftTimers();
-  ({team:fxTeamTab,matchup:fxMatchupTab,players:fxPlayersTab,league:fxLeagueTab,commish:fxCommishTab,draft:fxDraftTab}[tab]||fxTeamTab)(v);
+  ({team:fxTeamTab,matchup:fxMatchupTab,players:fxPlayersTab,league:fxLeagueTab,commish:fxCommishTab,draft:fxDraftTab,chat:fxChatTab}[tab]||fxTeamTab)(v);
 }
 
 /* ---------- My Team ---------- */
@@ -1881,9 +1897,10 @@ function fxDrawDraft(v){
       return el("div",{class:"drtk"},el("small",{text:`#${p.pick_no} ${fxTeamName(p.team_id)}${p.auto?" · auto":""}`}),el("div",{},posChip(pl.pos)," ",el("b",{text:pl.name})))})))}
   // ----- Views -----
   const tabs=el("div",{class:"fxchips drtabs"});
-  for(const[k,l]of [["players","Players"],["queue",`My queue (${DR.queue.length})`],["board","Board"],["roster","My roster"]]){
+  for(const[k,l]of [["players","Players"],["queue",`My queue (${DR.queue.length})`],["board","Board"],["roster","My roster"],["chat","💬 Chat"]]){
     tabs.append(el("button",{class:"fxchip"+(DR.view===k?" on":""),text:l,onclick:()=>{DR.view=k;fxDrawDraft(v)}}))}
   v.append(tabs);
+  if(DR.view==="chat"){v.append(fxChatPanel(true));return}
   const body=el("div",{class:"panel"});v.append(body);
   ({players:()=>fxDrPlayers(body,v,mine,live),queue:()=>fxDrQueue(body,v),board:()=>fxDrBoard(body),roster:()=>fxDrRoster(body)})[DR.view]();
 }
@@ -2033,6 +2050,7 @@ async function fxMatchupTab(v){
   const prev=el("button",{text:"‹",disabled:w.week<=1,onclick:()=>{FX.viewWeek=w.week-1;FX.viewMatch=null;fxRender("matchup")}});
   const next=el("button",{text:"›",disabled:w.week>=FX.weeks.length,onclick:()=>{FX.viewWeek=w.week+1;FX.viewMatch=null;fxRender("matchup")}});
   const fd=d=>new Date(d+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"});
+  fxScheduleBar(v,()=>fxRender("matchup"));
   v.append(el("div",{class:"weekbar"},prev,el("h2",{text:`${w.kind==="playoff"?"Playoffs · ":""}Week ${w.week} · ${fd(w.start_date)}–${fd(w.end_date)}`}),next));
   if(!m){v.append(el("div",{class:"note",text:"No matchups this week."}));return}
   let a=m.team_a,b=m.team_b;if(me&&b===me.id)[a,b]=[b,a];
@@ -2107,6 +2125,7 @@ async function fxLineupTab(v){
   const playingToday=mine.filter(x=>fxTodayGame(x.p,data)).length;
   v.append(el("div",{class:"fxhero"},el("div",{class:"fxhero-top"},el("span",{class:"fxbadge",text:`Week ${FX.curWeek}`}),el("span",{text:fxTeamRecord(me.id)})),
     el("div",{class:"fxhero-big",text:me.name}),el("div",{class:"fxhero-sub",text:`${playingToday} of your players have a game today · lineups lock at each game’s start`})));
+  FX.viewWeek=FX.curWeek;fxScheduleBar(v);
   const sel=FX.sel;
   if(lg.sport==="nhl"&&fxSeasonOn())v.append(el("button",{class:"btn wide",style:"margin-bottom:12px",text:"⚡ Start active players",onclick:async e=>{e.target.disabled=true;
     const{data:n,error}=await sb.rpc("fx_start_active",{l:lg.id});e.target.disabled=false;if(error)return toast(errText(error));
@@ -2297,6 +2316,76 @@ function fxMovesPanels(v,where){
       el("b",{text:{add:"➕",claim:"📝",drop:"➖",trade:"🔁"}[x.kind]||"•"}),el("span",{text:x.kind==="trade"?` ${x.detail}`:` ${fxTeamName(x.team_id)} ${x.kind==="drop"?"dropped":x.kind==="claim"?"claimed":"added"} ${fxPlayerName(x.player_id)}`}),
       el("small",{text:new Date(x.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})})))));
   }
+}
+
+/* ---------- League chat ---------- */
+const FXC={league:null,msgs:[],channel:null,poll:null,box:null};
+async function fxChatStart(){
+  const id=FX.league.id;
+  if(FXC.league===id)return;
+  if(FXC.channel){try{sb.removeChannel(FXC.channel)}catch{}FXC.channel=null}
+  clearInterval(FXC.poll);FXC.league=id;FXC.msgs=[];
+  await fxChatFetch();
+  try{FXC.channel=sb.channel(`fxchat-${id}`)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"fx_messages",filter:`league_id=eq.${id}`},({new:m})=>{if(!FXC.msgs.some(x=>x.id===m.id)){FXC.msgs.push(m);fxChatDraw()}})
+    .on("postgres_changes",{event:"DELETE",schema:"public",table:"fx_messages"},({old:m})=>{FXC.msgs=FXC.msgs.filter(x=>x.id!==m.id);fxChatDraw()})
+    .subscribe()}catch{}
+  // Backup in case live updates drop: check every 8 seconds while the chat is on screen.
+  FXC.poll=setInterval(()=>{if(FXC.box&&document.body.contains(FXC.box)&&document.visibilityState==="visible")fxChatFetch().then(fxChatDraw)},8000);
+}
+async function fxChatFetch(){
+  const{data}=await sb.from("fx_messages").select("*").eq("league_id",FXC.league).order("id",{ascending:false}).limit(150);
+  const fresh=(data||[]).reverse();if(fresh.length!==FXC.msgs.length||(fresh.at(-1)||{}).id!==(FXC.msgs.at(-1)||{}).id)FXC.msgs=fresh;
+}
+function fxChatDraw(){
+  const box=FXC.box;if(!box||!document.body.contains(box))return;
+  const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  box.replaceChildren();
+  if(!FXC.msgs.length)box.append(el("p",{class:"meta",style:"text-align:center;margin:auto",text:"No messages yet. Say hi to the league 👋"}));
+  let last=null;
+  for(const m of FXC.msgs){
+    const t=FX.teams.find(x=>x.user_id===m.user_id),pp=(FX.people||{})[m.user_id]||{},mine=m.user_id===uid();
+    const d=new Date(m.created_at),day=d.toDateString();
+    if(day!==last){box.append(el("div",{class:"fxday",text:d.toLocaleDateString([], {weekday:"long",month:"short",day:"numeric"})}));last=day}
+    const del=(mine||fxIsCommish())?el("button",{text:"Delete",onclick:async()=>{const{error}=await sb.from("fx_messages").delete().eq("id",m.id);if(error)return toast(errText(error));FXC.msgs=FXC.msgs.filter(x=>x.id!==m.id);fxChatDraw()}}):null;
+    box.append(el("div",{class:"msg"+(mine?" mine":"")},mine?null:el("div",{class:"who",text:`${t?t.name:"Former manager"}${pp.first_name?` (${pp.first_name})`:""}`}),
+      el("div",{class:"bubble",text:m.body}),el("div",{class:"when"},d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}),del)));
+  }
+  if(atBottom||!FXC.drawn)box.scrollTop=box.scrollHeight;FXC.drawn=true;
+}
+function fxChatPanel(compact){
+  const box=el("div",{class:"msgs fxmsgs"+(compact?" compact":"")});FXC.box=box;FXC.drawn=false;
+  const inp=el("textarea",{rows:"1",maxlength:"1000",placeholder:fxMyTeam()?"Message the league…":"Only managers can post"});
+  const send=el("button",{class:"btn",text:"Send"});
+  const go=async()=>{const body=inp.value.trim();if(!body)return;send.disabled=true;
+    const{data,error}=await sb.from("fx_messages").insert({league_id:FX.league.id,body}).select().maybeSingle();send.disabled=false;
+    if(error)return toast(errText(error));inp.value="";if(data&&!FXC.msgs.some(x=>x.id===data.id))FXC.msgs.push(data);FXC.drawn=false;fxChatDraw()};
+  send.onclick=go;inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();go()}});
+  const wrap=el("div",{class:"panel fxchat"+(compact?" compact":"")},box,el("div",{class:"fxchatin"},inp,send));
+  fxChatStart().then(fxChatDraw);
+  return wrap;
+}
+function fxChatTab(v){v.append(fxChatPanel(false))}
+
+/* ---------- Season bar: who you play each week ---------- */
+function fxScheduleBar(v,onPick){
+  const me=fxMyTeam();if(!me||!FX.weeks||!FX.weeks.length)return;
+  const bar=el("div",{class:"fxsched"});
+  for(const w of FX.weeks){
+    const m=FX.matchups.find(x=>x.week===w.week&&(x.team_a===me.id||x.team_b===me.id));
+    const opp=m?(m.team_a===me.id?m.team_b:m.team_a):null;
+    const mineA=m&&m.team_a===me.id,us=m?+(mineA?m.pts_a:m.pts_b):0,them=m?+(mineA?m.pts_b:m.pts_a):0;
+    const res=m&&m.final&&opp?(us>them?"W":us<them?"L":"T"):null;
+    const cur=w.week===FX.curWeek,sel=w.week===FX.viewWeek;
+    const playoff=w.kind==="playoff";
+    const chip=el("button",{class:"fxwk"+(cur?" cur":"")+(sel?" sel":"")+(res?" "+res.toLowerCase():"")+(playoff?" po":""),title:`Week ${w.week}`,onclick:()=>{FX.viewWeek=w.week;FX.viewMatch=null;onPick?onPick(w.week):(location.hash=`#league/${FX.league.id}/matchup`)}},
+      el("small",{text:playoff?`Playoffs · Wk ${w.week}`:`Week ${w.week}`}),
+      el("b",{text:!m&&playoff?"TBD":opp?`vs ${fxTeamName(opp)}`:m?"Bye":"–"}),
+      el("span",{class:"fxwkres",text:res?`${res} ${fmt1(us)}–${fmt1(them)}`:cur&&m?`${fmt1(us)}–${fmt1(them)} live`:new Date(w.start_date+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"})}));
+    bar.append(chip);
+  }
+  v.append(bar);
+  requestAnimationFrame(()=>{const c=bar.querySelector(".sel")||bar.querySelector(".cur");if(c)bar.scrollLeft=c.offsetLeft-bar.clientWidth/2+c.clientWidth/2});
 }
 
 /* ---------- Pool views ---------- */
