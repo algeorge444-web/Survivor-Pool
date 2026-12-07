@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T09:40">
+<meta name="app-version" content="2026-12-07T10:50">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2307,6 +2307,10 @@ function renderCommish(v){
     ?[["first","Before the first game of the week"],["sunday_first","Before the first Sunday game"],["sunday_11am","Sunday at 11:00 a.m. Eastern"],["sunday_1pm","Sunday at 1:00 p.m. Eastern"],["friday_10pm","Friday at 10:00 p.m. Eastern"],["game","When each player’s picked game starts"]]
     :[["game","When each player’s picked game starts"],["first","At the first puck drop of the day"],["friday_10pm","Friday at 10:00 p.m. Eastern (night before)"]];
   const lock=el("select",{},...opt(lockChoices,po.lock_mode));
+  // Once the season starts, only the app owner can change the pick deadline.
+  const lockNote=el("small",{class:"meta",style:"display:none;margin-top:4px"});
+  sb.rpc("pool_locks",{p:po.id}).then(({data})=>{if(data&&data.deadline){lock.disabled=true;lockNote.style.display="block";
+    lockNote.textContent="🔒 Locked: the pick deadline can’t change once the season has started, so it stays fair for everyone."}});
   const missed=el("input",{type:"checkbox",checked:po.missed_pick_strike});
   const revive=el("input",{type:"checkbox",checked:po.revive_if_all_out!==false});
   const friendly=el("input",{type:"checkbox",checked:!!po.friendly});
@@ -2322,7 +2326,7 @@ function renderCommish(v){
     el("label",{class:"field"},el("span",{text:"Survivor pool name"}),name),
     el("label",{class:"field"},el("span",{text:"Lives per player"}),lives),
     el("label",{class:"field"},el("span",{text:"Each team can be picked"}),reuse),
-    el("label",{class:"field"},el("span",{text:"Pick deadline"}),lock),
+    el("label",{class:"field"},el("span",{text:"Pick deadline"}),lock,lockNote),
     el("p",{class:"meta",style:"margin:-4px 0 14px",text:"Everyone’s picks are revealed once the pick deadline passes."}),
     el("label",{class:"field"},el("span",{text:"If a picked game is postponed or cancelled"}),postponed),
     po.sport==="nfl"?el("label",{class:"field"},el("span",{text:"If a picked game ends in a tie"}),tie):null,
