@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T12:30">
+<meta name="app-version" content="2026-12-07T13:30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -549,6 +549,34 @@ tr.out td{opacity:.5}
 .fxtrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .fxtrow .acts{width:100%}
 .sm.danger,.btn.danger{color:#B3161E}
+.drclock{background:linear-gradient(160deg,#12263A,#1f4570);color:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:10px;box-shadow:0 4px 16px rgba(18,38,58,.22)}
+.drclock.mine{background:linear-gradient(160deg,#1c7a45,#12263A)}
+.drkick{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#cfd8e3}
+.drwho{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-size:1.5rem;font-weight:800;margin-top:4px}
+.drtime{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-size:3.4rem;font-weight:800;line-height:1;color:#F2C14E;margin:6px 0;font-variant-numeric:tabular-nums}
+.drtime.small{font-size:2rem}
+.drtime.low{color:#FF6B6B;animation:penpulse 1s infinite}
+.drsub{font-size:.85rem;color:#dfe7ef}
+.drctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.drticker{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}
+.drtk{flex:none;background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.85rem;max-width:200px}
+.drtk small{display:block;color:var(--muted);font-size:.72rem;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drtk b{white-space:nowrap}
+.drtabs{margin-bottom:8px}
+.drstar{flex:none;border:0;background:none;font-size:1.4rem;color:#b9c3cd;cursor:pointer;padding:0 4px}
+.drstar.on{color:#E0A800}
+.drgo{flex:none;padding:6px 12px!important;font-size:.85rem!important}
+.fxrow.nofit{opacity:.45}
+.drboardwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.drboard{border-collapse:separate;border-spacing:3px;font-size:.75rem;min-width:100%}
+.drboard th{background:#12263A;color:#fff;padding:6px;border-radius:6px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.drboard th.me{background:#1c7a45}
+.drboard td{min-width:86px;height:42px;border-radius:6px;background:color-mix(in srgb,var(--c,#5b6b7a) 16%,white);border-left:4px solid var(--c,#c9d3dc);padding:3px 6px;vertical-align:middle}
+.drboard td.open{background:#f3f6f9;border-left-color:#e3e8ee;color:var(--muted);text-align:center}
+.drboard td.rd{min-width:0;background:none;border:0;font-weight:800;color:var(--muted);text-align:center}
+.drcell b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.drcell small{color:var(--muted);font-size:.68rem}
+.btn.ghost{background:rgba(255,255,255,.15)!important;color:#fff!important}
 @keyframes penpulse{50%{box-shadow:0 0 2px rgba(255,40,60,.2)}}
 @media (prefers-reduced-motion:reduce){.pentag{animation:none}}
 .penwho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;color:#FFE1E1}
@@ -1371,7 +1399,8 @@ function fxHeader(tab){
   const nm=S.first||(S.session.user.email||"").split("@")[0];
   row.append(el("a",{class:"acct acctlink",href:"#profile","aria-label":"My profile"},avatarEl(myAvatar(),nm,38),el("div",{class:"acctname",text:nm}),el("div",{class:"acctsub",text:"Profile"})));
   h.append(row);
-  const tabs=[["team","My Team"],["matchup","Matchup"],["players","Players"],["league","League"]];
+  const tabs=lg.status==="setup"||lg.status==="drafting"?[["team","My Team"],["draft",lg.status==="drafting"?"🔴 Draft":"Draft"],["players","Players"],["league","League"]]
+    :[["team","My Team"],["matchup","Matchup"],["players","Players"],["league","League"],["draft","Draft results"]];
   if(fxIsCommish())tabs.push(["commish","Commish Tools"]);
   const nav=el("nav",{});for(const[k,l]of tabs)nav.append(el("a",{href:`#league/${lg.id}/${k}`,text:l,"aria-current":tab===k?"page":null}));
   h.append(nav);
@@ -1380,7 +1409,8 @@ function fxRender(tab){
   if(!FX.league){location.hash="#home";return}
   if(tab==="commish"&&!fxIsCommish())tab="team";
   fxHeader(tab);const v=$("app");v.replaceChildren();
-  ({team:fxTeamTab,matchup:fxMatchupTab,players:fxPlayersTab,league:fxLeagueTab,commish:fxCommishTab}[tab]||fxTeamTab)(v);
+  if(tab!=="draft")fxStopDraftTimers();
+  ({team:fxTeamTab,matchup:fxMatchupTab,players:fxPlayersTab,league:fxLeagueTab,commish:fxCommishTab,draft:fxDraftTab}[tab]||fxTeamTab)(v);
 }
 
 /* ---------- My Team ---------- */
@@ -1392,12 +1422,13 @@ function fxStatusCard(v){
     el("div",{class:"fxhero-top"},el("span",{class:"fxbadge",text:lg.status==="setup"?"Pre-draft":lg.status}),el("span",{text:`${FX.teams.length} / ${lg.settings.teams} teams joined`})),
     el("div",{class:"fxhero-big",text:when?`Draft: ${when}`:"Draft date not set yet"}),
     el("div",{class:"fxhero-sub",text:`${(d.type||"live")==="live"?"Live snake draft":"Auto draft"} · ${d.seconds||90} seconds per pick`}));
+  if(lg.status==="drafting")card.append(el("div",{class:"fxhero-acts"},el("a",{class:"btn",href:`#league/${lg.id}/draft`,text:"🔴 The draft is live: go to the draft room"})));
   if(lg.status==="setup"){
     const share=el("button",{class:"btn",text:"Invite people"});
     share.onclick=async()=>{const text=`Join my ${fxLabel(lg.sport)} fantasy league "${lg.name}" on Survivor Pools: ${link}`;
       if(navigator.share){try{await navigator.share({title:lg.name,text,url:link});return}catch{}}
       try{await navigator.clipboard.writeText(link);toast("Invite link copied")}catch{prompt("Copy this link",link)}};
-    card.append(el("div",{class:"fxhero-acts"},share,el("span",{class:"fxcode",text:`Code: ${lg.invite_code}`})));
+    card.append(el("div",{class:"fxhero-acts"},share,el("a",{class:"btn ghost",href:`#league/${lg.id}/draft`,text:"Draft room ›"}),el("span",{class:"fxcode",text:`Code: ${lg.invite_code}`})));
   }
   v.append(card);
 }
@@ -1655,6 +1686,183 @@ async function fxJoinScreen(code){
     el("h3",{style:"margin:6px 0 4px",text:`Join ${l.name}`}),el("p",{class:"meta",style:"margin:0",text:`${fxLabel(l.sport)} fantasy · head-to-head points · ${l.teams} of ${l.max_teams} teams`})),
     el("label",{class:"field"},el("span",{text:"Your team name for this league"}),inp),btn));
   inp.focus();
+}
+
+/* ---------- Draft room ---------- */
+const DR={picks:[],queue:[],view:"players",pos:"All",q:"",timer:null,poll:null,mock:null};
+async function fxDraftLoad(){
+  const lg=FX.league;
+  const[{data:pk},{data:qu},{data:l2}]=await Promise.all([
+    sb.from("fx_draft_picks").select("*").eq("league_id",lg.id).order("pick_no"),
+    sb.from("fx_queue").select("player_id,rank").eq("team_id",(fxMyTeam()||{}).id||"00000000-0000-0000-0000-000000000000").order("rank"),
+    sb.from("fx_leagues").select("status,draft_state,settings").eq("id",lg.id).maybeSingle()]);
+  DR.picks=pk||[];DR.queue=(qu||[]).map(x=>x.player_id);
+  if(l2){const was=lg.status;Object.assign(lg,l2);if(was!==l2.status){const{data:tm}=await sb.from("fx_teams").select("*").eq("league_id",lg.id).order("created_at");FX.teams=tm||FX.teams}}
+}
+const fxOrder=()=>{const o=((FX.league.settings.draft||{}).order||[]).filter(id=>FX.teams.some(t=>t.id===id));for(const t of FX.teams)if(!o.includes(t.id))o.push(t.id);return o};
+const fxRounds=()=>Object.entries(FX.league.settings.roster||{}).filter(([k])=>k!=="IR").reduce((a,[,v])=>a+(+v||0),0);
+function fxTeamAt(pick){const o=fxOrder(),n=o.length,r=Math.floor((pick-1)/n),i=(pick-1)%n;return o[r%2===0?i:n-1-i]}
+const fxTeamName=id=>(FX.teams.find(t=>t.id===id)||{}).name||"Team";
+function fxTakenSet(){return new Set(DR.picks.map(p=>p.player_id))}
+function fxNeeds(teamId,picksList){
+  // Open roster spots for a team after its picks so far.
+  const slots={...FX.league.settings.roster};delete slots.IR;
+  for(const p of picksList.filter(x=>x.team_id===teamId)){const pl=FX.players.by[p.player_id];if(!pl)continue;
+    if(slots[pl.pos]>0)slots[pl.pos]--;else if(fxSport()==="nfl"&&["RB","WR","TE"].includes(pl.pos)&&slots.FLEX>0)slots.FLEX--;else if(slots.BN>0)slots.BN--}
+  return slots;
+}
+const fxFits=(pl,needs)=>needs[pl.pos]>0||(fxSport()==="nfl"&&["RB","WR","TE"].includes(pl.pos)&&needs.FLEX>0)||needs.BN>0;
+function fxStopDraftTimers(){clearInterval(DR.timer);clearInterval(DR.poll);DR.timer=DR.poll=null}
+
+async function fxDraftTab(v){
+  fxStopDraftTimers();
+  if(DR.mock)return fxMockRoom(v);
+  v.replaceChildren(el("p",{class:"meta",text:"Loading the draft…"}));
+  await fxDraftLoad();fxDrawDraft(v);
+  if(FX.league.status==="drafting"||FX.league.status==="setup"){
+    let busy=false;
+    DR.poll=setInterval(async()=>{if(busy||parseRoute().view!=="league"||parseRoute().tab!=="draft"){if(parseRoute().tab!=="draft")fxStopDraftTimers();return}
+      busy=true;const n=DR.picks.length,st=FX.league.status,pick=(FX.league.draft_state||{}).pick;
+      try{await fxDraftLoad()}catch{}busy=false;
+      if(DR.picks.length!==n||FX.league.status!==st||(FX.league.draft_state||{}).pick!==pick)fxDrawDraft(v)},2500);
+  }
+}
+function fxDrawDraft(v){
+  const lg=FX.league,ds=lg.draft_state||{},me=fxMyTeam(),n=FX.teams.length,rounds=fxRounds(),total=rounds*n;
+  const live=lg.status==="drafting",done=lg.status!=="setup"&&lg.status!=="drafting";
+  const pick=ds.pick||1,onClock=live?fxTeamAt(pick):null,mine=me&&onClock===me.id;
+  v.replaceChildren();
+  // ----- Clock card -----
+  const clock=el("div",{class:"drclock"+(mine?" mine":"")});
+  if(live){
+    const myNext=me?(()=>{for(let p=pick;p<=total;p++)if(fxTeamAt(p)===me.id)return p;return null})():null;
+    const tEl=el("div",{class:"drtime",text:"--:--"});
+    clock.append(el("div",{class:"drkick",text:`Round ${Math.floor((pick-1)/n)+1} · Pick ${((pick-1)%n)+1} · #${pick} of ${total}`}),
+      el("div",{class:"drwho",text:mine?"⏰ You’re on the clock!":`${fxTeamName(onClock)} is picking`}),tEl,
+      ds.paused?el("div",{class:"drsub",text:"⏸ The commissioner paused the draft"}):el("div",{class:"drsub",text:mine?"Pick a player below. If time runs out, the app picks the best one for you.":myNext?`Your next pick: #${myNext} (${myNext-pick} pick${myNext-pick===1?"":"s"} away)`:""}));
+    const tick=()=>{if(ds.paused||!ds.deadline){tEl.textContent="⏸";return}
+      const s=Math.max(0,Math.ceil((new Date(ds.deadline)-Date.now())/1000));tEl.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+      tEl.classList.toggle("low",s<=10);
+      if(s===0&&!DR.nudged){DR.nudged=true;sb.rpc("fx_draft_now",{l:lg.id}).then(()=>{DR.nudged=false})}};
+    tick();DR.timer=setInterval(tick,500);
+  }else if(done){
+    clock.append(el("div",{class:"drkick",text:"Draft complete"}),el("div",{class:"drwho",text:"🎉 Every team is set"}),el("div",{class:"drsub",text:"See every pick on the Board below, or go to My Team."}));
+  }else{
+    const at=(lg.settings.draft||{}).at;
+    const cd=el("div",{class:"drtime small",text:at?"":"Not scheduled"});
+    clock.append(el("div",{class:"drkick",text:(lg.settings.draft||{}).type==="auto"?"Auto draft":"Live snake draft"}),
+      el("div",{class:"drwho",text:at?`Starts ${new Date(at).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`:"The commissioner will set the date"}),cd,
+      el("div",{class:"drsub",text:"Build your queue now: tap ☆ on players you want. If you miss a pick, the app takes the top player from your queue."}));
+    if(at){const tick=()=>{const s=Math.max(0,Math.floor((new Date(at)-Date.now())/1000));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+      cd.textContent=s?`${d?d+"d ":""}${h}h ${m}m ${s%60}s`:"Starting…"};tick();DR.timer=setInterval(tick,1000)}
+  }
+  v.append(clock);
+  // ----- Controls -----
+  const ctl=el("div",{class:"drctl"});
+  if(me&&!done){const ap=el("label",{class:"check",style:"margin:0"},el("input",{type:"checkbox",checked:!!me.autopick,onchange:async e=>{const{error}=await sb.rpc("fx_set_autopick",{l:lg.id,on_:e.target.checked});if(error)toast(errText(error));else{me.autopick=e.target.checked;toast(e.target.checked?"Auto-pick on: the app will pick for you":"Auto-pick off")}}}),"Auto-pick for me");ctl.append(ap)}
+  if(fxIsCommish()){
+    if(lg.status==="setup")ctl.append(el("button",{class:"btn",text:"▶ Start draft now",onclick:async e=>{e.target.disabled=true;const{error}=await sb.rpc("fx_start_draft",{l:lg.id});e.target.disabled=false;if(error)return toast(errText(error));await fxDraftLoad();fxDrawDraft(v)}}));
+    if(live)ctl.append(el("button",{class:"sm",text:ds.paused?"▶ Resume":"⏸ Pause",onclick:async()=>{const{error}=await sb.rpc("fx_pause_draft",{l:lg.id,p:!ds.paused});if(error)return toast(errText(error));await fxDraftLoad();fxDrawDraft(v)}}));
+    if(FX.owner&&DR.picks.length)ctl.append(el("button",{class:"sm",text:"↩ Undo last pick",onclick:async()=>{const{error}=await sb.rpc("fx_undo_pick",{l:lg.id});if(error)return toast(errText(error));await fxDraftLoad();fxDrawDraft(v)}}));
+  }
+  if(lg.status==="setup")ctl.append(el("button",{class:"sm",text:"🎮 Practice draft",onclick:()=>{DR.mock={picks:[],pick:1};fxRender("draft")}}));
+  if(ctl.childNodes.length)v.append(ctl);
+  // ----- Recent picks ticker -----
+  if(DR.picks.length){const last=DR.picks.slice(-6).reverse();
+    v.append(el("div",{class:"drticker"},...last.map(p=>{const pl=FX.players.by[p.player_id]||{name:"?",pos:""};
+      return el("div",{class:"drtk"},el("small",{text:`#${p.pick_no} ${fxTeamName(p.team_id)}${p.auto?" · auto":""}`}),el("div",{},posChip(pl.pos)," ",el("b",{text:pl.name})))})))}
+  // ----- Views -----
+  const tabs=el("div",{class:"fxchips drtabs"});
+  for(const[k,l]of [["players","Players"],["queue",`My queue (${DR.queue.length})`],["board","Board"],["roster","My roster"]]){
+    tabs.append(el("button",{class:"fxchip"+(DR.view===k?" on":""),text:l,onclick:()=>{DR.view=k;fxDrawDraft(v)}}))}
+  v.append(tabs);
+  const body=el("div",{class:"panel"});v.append(body);
+  ({players:()=>fxDrPlayers(body,v,mine,live),queue:()=>fxDrQueue(body,v),board:()=>fxDrBoard(body),roster:()=>fxDrRoster(body)})[DR.view]();
+}
+async function fxSaveQueue(){const{error}=await sb.rpc("fx_set_queue",{l:FX.league.id,ids:DR.queue});if(error)toast(errText(error))}
+function fxDrPlayers(body,v,mine,live){
+  const sc=FX.league.settings.scoring,taken=fxTakenSet(),me=fxMyTeam();
+  const needs=me?fxNeeds(me.id,DR.picks):{};
+  const q=el("input",{type:"text",inputmode:"search",placeholder:"🔎 Search players",value:DR.q});
+  const chips=el("div",{class:"fxchips"});
+  for(const p of ["All",...FX_POS[fxSport()]])chips.append(el("button",{class:"fxchip"+(DR.pos===p?" on":""),text:p,onclick:()=>{DR.pos=p;fxDrawDraft(v)}}));
+  const list=el("div",{class:"fxplist"});
+  body.append(el("div",{class:"fxfilters"},q,chips),list);
+  const draw=()=>{DR.q=q.value;const term=q.value.trim().toLowerCase();
+    const ps=FX.players.list.filter(p=>!taken.has(p.id)&&(DR.pos==="All"||p.pos===DR.pos)&&(!term||p.name.toLowerCase().includes(term)||p.team.toLowerCase()===term))
+      .map(p=>[p,fxPts(p.season,sc)]).sort((a,b)=>b[1]-a[1]).slice(0,100);
+    list.replaceChildren(...ps.map(([p,fp],i)=>{const inQ=DR.queue.includes(p.id),fits=!me||fxFits(p,needs);
+      const star=el("button",{class:"drstar"+(inQ?" on":""),title:inQ?"Remove from queue":"Add to queue",text:inQ?"★":"☆",onclick:async e=>{e.stopPropagation();
+        DR.queue=inQ?DR.queue.filter(x=>x!==p.id):[...DR.queue,p.id];await fxSaveQueue();fxDrawDraft(v)}});
+      const draft=mine&&live?el("button",{class:"btn drgo",text:"Draft",disabled:!fits,onclick:async e=>{e.stopPropagation();e.target.disabled=true;
+        const{error}=await sb.rpc("fx_draft_pick",{l:FX.league.id,p_player:p.id});if(error){e.target.disabled=false;return toast(errText(error))}
+        toast(`You drafted ${p.name}`);await fxDraftLoad();fxDrawDraft(v)}}):null;
+      return el("div",{class:"fxrow"+(fits?"":" nofit"),onclick:()=>fxPlayerCard(p)},el("span",{class:"fxrank",text:String(i+1)}),posChip(p.pos),fxHead(p,32),
+        el("div",{class:"fxinfo"},el("div",{class:"fxnm"},p.name,fxStatus(p)),el("div",{class:"fxmeta",text:`${p.team} · ${fmt1(fp)} pts${p.season&&p.season.gp?` · ${fmt1(fp/p.season.gp)}/g`:""}${fits?"":" · no room"}`})),star,draft)}));
+  };
+  let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(draw,150)};draw();
+}
+function fxDrQueue(body,v){
+  const taken=fxTakenSet();
+  body.append(el("p",{class:"meta",style:"margin:0 0 8px",text:"Your wish list in order. If you’re on auto-pick or run out of time, the app takes the highest one that’s still available and fits your roster."}));
+  if(!DR.queue.length){body.append(el("div",{class:"note",text:"Your queue is empty. Tap ☆ next to players to add them."}));return}
+  DR.queue.forEach((id,i)=>{const p=FX.players.by[id];if(!p)return;const gone=taken.has(id);
+    body.append(el("div",{class:"fxrow"+(gone?" nofit":"")},el("span",{class:"fxrank",text:String(i+1)}),posChip(p.pos),fxHead(p,30),
+      el("div",{class:"fxinfo"},el("div",{class:"fxnm"},p.name,fxStatus(p)),el("div",{class:"fxmeta",text:gone?"Already drafted":p.team})),
+      el("button",{class:"sm",text:"↑",disabled:i===0,onclick:async()=>{[DR.queue[i-1],DR.queue[i]]=[DR.queue[i],DR.queue[i-1]];await fxSaveQueue();fxDrawDraft(v)}}),
+      el("button",{class:"sm",text:"✕",onclick:async()=>{DR.queue.splice(i,1);await fxSaveQueue();fxDrawDraft(v)}})))});
+}
+function fxDrBoard(body,picks=DR.picks){
+  const o=fxOrder(),n=o.length,rounds=fxRounds(),me=fxMyTeam();
+  const by=Object.fromEntries(picks.map(p=>[p.pick_no,p]));
+  const tbl=el("table",{class:"drboard"});
+  tbl.append(el("tr",{},el("th",{text:"Rd"}),...o.map(id=>el("th",{class:me&&id===me.id?"me":null,text:fxTeamName(id)}))));
+  for(let r=1;r<=rounds;r++){const row=el("tr",{},el("td",{class:"rd",text:String(r)}));
+    const cells=o.map((id,ci)=>{const pick=(r-1)*n+(r%2===1?ci:n-1-ci)+1;const pk=by[pick],pl=pk&&FX.players.by[pk.player_id];
+      return el("td",{class:pl?"":"open",style:pl?`--c:${POS_COLOR[pl.pos]||"#5b6b7a"}`:null},pl?el("div",{class:"drcell"},el("b",{text:pl.name.split(" ").slice(-1)[0]}),el("small",{text:`${pl.pos} · ${pl.team}`})):el("small",{text:`#${pick}`}))});
+    row.append(...cells);tbl.append(row)}
+  body.append(el("div",{class:"drboardwrap"},tbl));
+}
+function fxDrRoster(body,teamId,picks=DR.picks){
+  const me=teamId||(fxMyTeam()||{}).id;if(!me){body.append(el("p",{class:"meta",text:"You don’t have a team in this league."}));return}
+  const mine=picks.filter(p=>p.team_id===me).map(p=>FX.players.by[p.player_id]).filter(Boolean);
+  const slots={...FX.league.settings.roster};delete slots.IR;const filled=[];
+  const left=[...mine];
+  for(const s of FX_SLOTS[fxSport()].filter(s=>s!=="IR")){for(let i=0;i<(slots[s]||0);i++){
+    const idx=left.findIndex(p=>s==="BN"||p.pos===s||(s==="FLEX"&&["RB","WR","TE"].includes(p.pos)));
+    filled.push([s,idx>=0?left.splice(idx,1)[0]:null])}}
+  for(const[s,p]of filled)body.append(el("div",{class:"fxrow"+(p?"":" empty")},posChip(s),p?fxHead(p,30):el("span",{class:"fxhs ph",style:"width:30px;height:30px"}),
+    el("div",{class:"fxinfo"},el("div",{class:"fxnm",text:p?p.name:"Empty"}),el("div",{class:"fxmeta",text:p?`${p.team} · ${p.pos}`:""}))));
+}
+
+/* ---------- Practice draft against the computer (nothing is saved) ---------- */
+function fxMockRoom(v){
+  const m=DR.mock,o=fxOrder(),n=o.length,rounds=fxRounds(),total=n*rounds,me=fxMyTeam(),sc=FX.league.settings.scoring;
+  const myId=me?me.id:o[0];
+  const taken=()=>new Set(m.picks.map(p=>p.player_id));
+  const best=team=>{const needs=fxNeeds(team,m.picks),tk=taken();
+    return FX.players.list.filter(p=>!tk.has(p.id)&&!["Injured Reserve","Out"].includes(p.status)&&fxFits(p,needs)).map(p=>[p,fxPts(p.season,sc)+Math.random()*25]).sort((a,b)=>b[1]-a[1])[0]};
+  const advance=()=>{while(m.pick<=total&&fxTeamAt(m.pick)!==myId){const b=best(fxTeamAt(m.pick));if(!b)break;m.picks.push({pick_no:m.pick,team_id:fxTeamAt(m.pick),player_id:b[0].id});m.pick++}};
+  advance();
+  v.replaceChildren();
+  const doneM=m.pick>total;
+  v.append(el("div",{class:"drclock mine"},el("div",{class:"drkick",text:"🎮 Practice draft · nothing is saved"}),
+    el("div",{class:"drwho",text:doneM?"Practice draft complete":`Your pick: Round ${Math.floor((m.pick-1)/n)+1}, #${m.pick}`}),
+    el("div",{class:"drsub",text:"The computer drafts for everyone else, a bit like real people would."})),
+    el("div",{class:"drctl"},el("button",{class:"sm",text:"↺ Start over",onclick:()=>{DR.mock={picks:[],pick:1};fxRender("draft")}}),el("button",{class:"sm",text:"✕ Leave practice",onclick:()=>{DR.mock=null;fxRender("draft")}})));
+  const tabs=el("div",{class:"fxchips drtabs"});
+  for(const[k,l]of [["players","Players"],["board","Board"],["roster","My roster"]])tabs.append(el("button",{class:"fxchip"+(DR.view===k?" on":""),text:l,onclick:()=>{DR.view=k;fxMockRoom(v)}}));
+  v.append(tabs);const body=el("div",{class:"panel"});v.append(body);
+  if(DR.view==="board")return fxDrBoard(body,m.picks);
+  if(DR.view==="roster")return fxDrRoster(body,myId,m.picks);
+  const needs=fxNeeds(myId,m.picks),tk=taken();
+  const chips=el("div",{class:"fxchips"});for(const p of ["All",...FX_POS[fxSport()]])chips.append(el("button",{class:"fxchip"+(DR.pos===p?" on":""),text:p,onclick:()=>{DR.pos=p;fxMockRoom(v)}}));
+  body.append(chips);
+  FX.players.list.filter(p=>!tk.has(p.id)&&(DR.pos==="All"||p.pos===DR.pos)).map(p=>[p,fxPts(p.season,sc)]).sort((a,b)=>b[1]-a[1]).slice(0,60).forEach(([p,fp],i)=>{
+    const fits=fxFits(p,needs);
+    body.append(el("div",{class:"fxrow"+(fits?"":" nofit")},el("span",{class:"fxrank",text:String(i+1)}),posChip(p.pos),fxHead(p,30),
+      el("div",{class:"fxinfo"},el("div",{class:"fxnm"},p.name,fxStatus(p)),el("div",{class:"fxmeta",text:`${p.team} · ${fmt1(fp)} pts`})),
+      doneM?null:el("button",{class:"btn drgo",text:"Draft",disabled:!fits,onclick:()=>{m.picks.push({pick_no:m.pick,team_id:myId,player_id:p.id});m.pick++;fxMockRoom(v)}})))});
 }
 
 /* ---------- Pool views ---------- */
