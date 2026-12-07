@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#12263A">
 <meta name="apple-mobile-web-app-title" content="Survivor Pool">
 <meta name="application-name" content="Survivor Pool">
-<meta name="app-version" content="2026-12-07T14:10">
+<meta name="app-version" content="2026-12-07T14:25">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -639,16 +639,41 @@ tr.out td{opacity:.5}
 .fxchatin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
 .fxchatin textarea{flex:1;resize:none;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--ice);font:inherit;color:var(--ink);max-height:120px}
 .fxday{align-self:center;font-size:.72rem;color:var(--muted);background:#eef2f6;border-radius:99px;padding:2px 10px;margin:4px 0}
-.fxsched{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:10px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
-.fxwk{flex:none;min-width:118px;max-width:150px;text-align:left;border:1px solid var(--line);background:var(--surface,#fff);border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}
-.fxwk small{font-size:.68rem;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.fxwk b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#12263A}
-.fxwkres{font-size:.74rem;color:var(--muted);font-weight:700}
-.fxwk.w{border-color:#1c7a45;background:#e8f6ee}.fxwk.w .fxwkres{color:#1c7a45}
-.fxwk.l{border-color:#e2b4b8;background:#fdf0f1}.fxwk.l .fxwkres{color:#B3161E}
-.fxwk.cur{border:2px solid #F2C14E;box-shadow:0 0 0 3px rgba(242,193,78,.25)}
-.fxwk.sel{background:#12263A;border-color:#12263A}.fxwk.sel b,.fxwk.sel small,.fxwk.sel .fxwkres{color:#fff}
-.fxwk.po small{color:#b07d00}
+.fxschedwrap{margin:0 -4px 12px;position:relative}
+.fxsched{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fxsched::-webkit-scrollbar{display:none}
+.fxwk{flex:none;width:148px;text-align:left;border:0;background:var(--surface,#fff);border-radius:16px;padding:10px 12px 11px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:8px;
+  box-shadow:0 1px 3px rgba(18,38,58,.10),0 4px 14px rgba(18,38,58,.06);position:relative;overflow:hidden;transition:transform .15s}
+.fxwk:active{transform:scale(.97)}
+.fxwk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#d5dde6}
+.fxwk.w::before{background:#1c7a45}.fxwk.l::before{background:#d0303d}.fxwk.t::before{background:#e09a1f}
+.wktop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.wkno{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:.74rem;letter-spacing:.12em;color:var(--muted)}
+.wkres{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:.85rem;color:#fff}
+.wkres.w{background:#1c7a45}.wkres.l{background:#d0303d}.wkres.t{background:#e09a1f}
+.wklive{font-size:.62rem;font-weight:800;letter-spacing:.1em;color:#fff;background:#d0303d;border-radius:99px;padding:2px 7px;animation:penpulse 1.6s infinite}
+.wkpo{font-size:.95rem}
+.wkwho{display:flex;align-items:center;gap:8px;min-width:0}
+.wkph{flex:none;width:30px;height:30px;border-radius:50%;background:#eef2f6;display:grid;place-items:center;font-size:.9rem;color:var(--muted)}
+.wkname{min-width:0;display:flex;flex-direction:column;line-height:1.1}
+.wkname small{font-size:.66rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.wkname b{font-size:.9rem;color:#12263A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wkscore{display:flex;align-items:baseline;gap:5px;font-family:'Saira Condensed','Arial Narrow',sans-serif}
+.wkscore b{font-size:1.25rem;font-weight:800;color:#8a96a3}
+.wkscore b.up{color:#12263A}
+.wkscore span{color:var(--muted)}
+.fxwk.w .wkscore b.up{color:#1c7a45}.fxwk.l .wkscore b.up{color:#d0303d}
+.wkdate{font-size:.78rem;color:var(--muted);font-weight:600}
+.fxwk.fut{opacity:.9}
+.fxwk.cur{background:linear-gradient(155deg,#12263A,#1f4570);box-shadow:0 0 0 2px #F2C14E,0 6px 18px rgba(18,38,58,.3)}
+.fxwk.cur::before{background:#F2C14E}
+.fxwk.cur .wkno,.fxwk.cur .wkname small,.fxwk.cur .wkscore span{color:#9fb3c8}
+.fxwk.cur .wkname b{color:#fff}
+.fxwk.cur .wkscore b{color:#9fb3c8}.fxwk.cur .wkscore b.up{color:#F2C14E}
+.fxwk.po{background:linear-gradient(155deg,#fffaf0,#fff3d6)}
+.fxwk.po::before{background:#F2C14E}
+.fxwk.sel:not(.cur){box-shadow:0 0 0 2px #12263A,0 4px 14px rgba(18,38,58,.12)}
+.fxwk.sel::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:36px;height:4px;border-radius:4px 4px 0 0;background:#F2C14E}
 @keyframes penpulse{50%{box-shadow:0 0 2px rgba(255,40,60,.2)}}
 @media (prefers-reduced-motion:reduce){.pentag{animation:none}}
 .penwho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;text-transform:uppercase;color:#FFE1E1}
@@ -2371,20 +2396,24 @@ function fxChatTab(v){v.append(fxChatPanel(false))}
 function fxScheduleBar(v,onPick){
   const me=fxMyTeam();if(!me||!FX.weeks||!FX.weeks.length)return;
   const bar=el("div",{class:"fxsched"});
+  const fd=d=>new Date(d+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"});
   for(const w of FX.weeks){
     const m=FX.matchups.find(x=>x.week===w.week&&(x.team_a===me.id||x.team_b===me.id));
-    const opp=m?(m.team_a===me.id?m.team_b:m.team_a):null;
+    const opp=m?(m.team_a===me.id?m.team_b:m.team_a):null,ot=opp&&FX.teams.find(t=>t.id===opp),pp=ot&&(FX.people||{})[ot.user_id]||{};
     const mineA=m&&m.team_a===me.id,us=m?+(mineA?m.pts_a:m.pts_b):0,them=m?+(mineA?m.pts_b:m.pts_a):0;
     const res=m&&m.final&&opp?(us>them?"W":us<them?"L":"T"):null;
-    const cur=w.week===FX.curWeek,sel=w.week===FX.viewWeek;
-    const playoff=w.kind==="playoff";
-    const chip=el("button",{class:"fxwk"+(cur?" cur":"")+(sel?" sel":"")+(res?" "+res.toLowerCase():"")+(playoff?" po":""),title:`Week ${w.week}`,onclick:()=>{FX.viewWeek=w.week;FX.viewMatch=null;onPick?onPick(w.week):(location.hash=`#league/${FX.league.id}/matchup`)}},
-      el("small",{text:playoff?`Playoffs · Wk ${w.week}`:`Week ${w.week}`}),
-      el("b",{text:!m&&playoff?"TBD":opp?`vs ${fxTeamName(opp)}`:m?"Bye":"–"}),
-      el("span",{class:"fxwkres",text:res?`${res} ${fmt1(us)}–${fmt1(them)}`:cur&&m?`${fmt1(us)}–${fmt1(them)} live`:new Date(w.start_date+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"})}));
+    const cur=w.week===FX.curWeek&&!res,sel=w.week===FX.viewWeek,playoff=w.kind==="playoff",past=!!res,future=!res&&!cur;
+    const badge=res?el("span",{class:"wkres "+res.toLowerCase(),text:res}):cur?el("span",{class:"wklive",text:"LIVE"}):playoff?el("span",{class:"wkpo",text:"🏆"}):null;
+    const who=opp?el("div",{class:"wkwho"},avatarEl(pp.avatar_url||pp.avatar,ot.name,30),el("div",{class:"wkname"},el("small",{text:"vs"}),el("b",{text:ot.name}))):
+      el("div",{class:"wkwho"},el("span",{class:"wkph",text:playoff?"🏆":"–"}),el("div",{class:"wkname"},el("small",{text:playoff?"Playoffs":""}),el("b",{text:m?"Bye week":playoff?"TBD":"–"})));
+    const score=m&&opp&&(past||cur)?el("div",{class:"wkscore"},el("b",{class:us>=them?"up":"",text:fmt1(us)}),el("span",{text:"–"}),el("b",{class:them>us?"up":"",text:fmt1(them)})):
+      el("div",{class:"wkdate",text:`${fd(w.start_date)} – ${fd(w.end_date)}`});
+    const chip=el("button",{class:"fxwk"+(cur?" cur":"")+(sel?" sel":"")+(res?" "+res.toLowerCase():"")+(playoff?" po":"")+(future?" fut":""),"aria-label":`Week ${w.week}`,
+      onclick:()=>{FX.viewWeek=w.week;FX.viewMatch=null;onPick?onPick(w.week):(location.hash=`#league/${FX.league.id}/matchup`)}},
+      el("div",{class:"wktop"},el("span",{class:"wkno",text:playoff?`PLAYOFFS · WK ${w.week}`:`WEEK ${w.week}`}),badge),who,score);
     bar.append(chip);
   }
-  v.append(bar);
+  v.append(el("div",{class:"fxschedwrap"},bar));
   requestAnimationFrame(()=>{const c=bar.querySelector(".sel")||bar.querySelector(".cur");if(c)bar.scrollLeft=c.offsetLeft-bar.clientWidth/2+c.clientWidth/2});
 }
 
